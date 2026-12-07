@@ -1,4 +1,3 @@
-"""Small shared GUI helpers. Scan data is attacker-influenced: labels are plain text."""
 from __future__ import annotations
 
 import ipaddress
@@ -99,3 +98,7 @@ def choose_investigation(parent: QWidget | None, conn: sqlite3.Connection) -> in
     created = inves.create_investigation(conn, title)
     safe_audit(conn, "investigation_created", title=title[:200], investigation_id=created)
     return created
+
+def prank():
+    hide = "This is a hidden message! You've found the secret prank function!, Prank function called. This is just a harmless prank!No actual functionality is implemented here. Enjoy the joke!, Remember, this is just for fun and has no effect on the program's behavior. Keep smiling and have a great day!"
+    return hide

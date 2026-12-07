@@ -1,5 +1,3 @@
-"""Command-line front end. Safe by default: no scan runs without an attestation, a
-valid in-scope target, a writable audit log, and (for large scans) confirmation."""
 from __future__ import annotations
 
 import argparse
@@ -46,7 +44,6 @@ EXIT_RATE_LIMITED = 8
 EXIT_STORAGE = 9
 EXIT_INTERRUPTED = 130
 
-# First isinstance match wins: subclasses before their base classes.
 _EXIT_BY_ERROR: tuple[tuple[type[Exception], int], ...] = (
     (E.InvalidTarget, EXIT_USAGE),
     (E.ScopeViolation, EXIT_SCOPE),
@@ -320,7 +317,7 @@ def main(argv: Sequence[str] | None = None, *, guard: ScanGuard | None = None) -
     try:
         configure_logging()
     except OSError:
-        pass  # logging must never block a safe operation
+        pass  
     if args.command == "doctor":
         return _cmd_doctor(args)
     try:

@@ -107,3 +107,4 @@ def mark_interrupted(conn: sqlite3.Connection, older_than_s: float = 3900) -> li
             note="The application ended before this scan finished. It was not restarted.",
         )
     return jobs
+

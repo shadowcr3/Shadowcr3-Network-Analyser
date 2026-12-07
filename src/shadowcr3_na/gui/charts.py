@@ -1,4 +1,3 @@
-"""A small dependency-free line chart. Colours come from the palette so light and dark both work."""
 from __future__ import annotations
 
 import math
@@ -96,7 +95,7 @@ class LineChart(QWidget):
             step = plot.width() / (len(series) - 1)
             path, pen_down = QPainterPath(), False
             for n, value in enumerate(series):
-                if value is None:  # a gap, never an invented zero
+                if value is None: 
                     pen_down = False
                     continue
                 pt = QPointF(plot.left() + n * step, plot.bottom() - plot.height() * value / top)

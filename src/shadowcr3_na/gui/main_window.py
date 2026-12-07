@@ -438,6 +438,8 @@ class MainWindow(QMainWindow):
             _YES_NO, QMessageBox.StandardButton.No,
         )
         if answer != QMessageBox.StandardButton.Yes:
+
+
             return
         scan_id = item.data(Qt.ItemDataRole.UserRole)
         delete_scan(self._conn, scan_id)
@@ -491,3 +493,4 @@ class MainWindow(QMainWindow):
             self._thread.cancel()
             self._thread.wait(10000)  # never destroy a running QThread
             self._finish_job("scan_cancelled", reason="window_closed")
+

@@ -1,9 +1,3 @@
-"""Branded PDF framework: header band, footer with page x of y, sections, tables, badges.
-
-Everything that reaches the document from a scan, a file or an analyst passes through
-`txt()`: it is stripped of control and non-ASCII characters and XML-escaped, because
-ReportLab paragraphs interpret markup.
-"""
 from __future__ import annotations
 
 import os
@@ -75,10 +69,6 @@ STYLES = {
 
 def para(value: object, style: str = "body", limit: int = 2000) -> Paragraph:
     return Paragraph(txt(value, limit), STYLES[style])
-
-
-# ---- flowables ---------------------------------------------------------------------------
-
 
 class SectionHeading(Flowable):
     def __init__(self, text: str) -> None:
@@ -189,9 +179,6 @@ def title_block(title: str, subtitle: str, meta: str) -> list[Flowable]:
             Spacer(1, 6 * mm)]
 
 
-# ---- page decoration ---------------------------------------------------------------------------
-
-
 def _wordmark(c: rl_canvas.Canvas, x: float, y: float, size: float) -> None:
     text = c.beginText(x, y)
     text.setFont("Helvetica-Bold", size)
@@ -200,7 +187,7 @@ def _wordmark(c: rl_canvas.Canvas, x: float, y: float, size: float) -> None:
     text.textOut(brand.NAME)
     text.setFillColor(brand.ACCENT)
     text.textOut(brand.NAME_ACCENT)
-    text.setCharSpace(0)  # PDF character spacing persists; never let it leak into later text
+    text.setCharSpace(0)  
     c.drawText(text)
 
 
@@ -218,7 +205,7 @@ def make_canvas(kind: str, short_title: str) -> type[rl_canvas.Canvas]:
             super().__init__(*args, **kwargs)
             self._pages: list[dict[str, Any]] = []
 
-        def showPage(self) -> None:  # noqa: N802 (ReportLab API)
+        def showPage(self) -> None:  
             self._pages.append(dict(self.__dict__))
             self._startPage()
 

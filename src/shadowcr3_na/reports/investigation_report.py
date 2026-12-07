@@ -1,4 +1,3 @@
-"""Branded PDF for an investigation: notes, linked evidence with provenance, timeline."""
 from __future__ import annotations
 
 import os
@@ -22,7 +21,7 @@ from .pdf import (
     title_block,
     utc_now_text,
     write_pdf_atomic,
-)
+)  
 
 
 def _card(n: int, item) -> Flowable:
