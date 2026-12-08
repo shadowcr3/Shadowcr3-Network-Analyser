@@ -1,0 +1,31 @@
+"""Shadowcr3 visual identity: one source of truth for documents and the application."""
+from __future__ import annotations
+
+NAME = "SHADOW"
+NAME_ACCENT = "CR3"
+PRODUCT = "NETWORK ANALYZER"
+PRODUCT_TITLE = "Shadowcr3 Network Analyzer"
+
+NAVY = "#0B1220"
+NAVY_2 = "#111A2E"
+NAVY_3 = "#17233D"
+INK = "#111827"
+SLATE = "#475569"
+MUTED = "#64748B"
+ACCENT = "#19C3B1"
+ACCENT_DARK = "#0B7F73"
+BAND_TEXT = "#9FB0C8"
+LIGHT = "#F1F5F9"
+BORDER = "#CBD5E1"
+OK = "#15803D"
+WARN = "#B45309"
+BAD = "#B91C1C"
+WHITE = "#FFFFFF"
+
+# Map colours (dark canvas)
+ROUTER = "#19C3B1"
+SELF = "#F5B83D"
+DEVICE = "#4C8DFF"
+EXTERNAL = "#8A93A6"
+NEW = "#3DDC97"
+UNCERTAIN = "#FF7A59"

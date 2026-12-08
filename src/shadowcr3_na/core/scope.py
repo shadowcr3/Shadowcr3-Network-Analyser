@@ -23,6 +23,20 @@ DEFAULT_ALLOWED = tuple(
 )
 
 
+_V6_LOCAL = ipaddress.ip_network("fc00::/7")
+
+
+def is_local_address(ip: str) -> bool:
+    """True for loopback, link-local and private (RFC 1918 / ULA) addresses."""
+    try:
+        addr = ipaddress.ip_address(ip)
+    except ValueError:
+        return False
+    if isinstance(addr, ipaddress.IPv4Address):
+        return any(addr in net for net in DEFAULT_ALLOWED)
+    return addr.is_loopback or addr.is_link_local or addr in _V6_LOCAL
+
+
 @dataclass(frozen=True)
 class ScopePolicy:
     allowed_networks: tuple[ipaddress.IPv4Network, ...] = DEFAULT_ALLOWED

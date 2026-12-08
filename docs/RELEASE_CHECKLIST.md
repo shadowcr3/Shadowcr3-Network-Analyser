@@ -11,7 +11,10 @@ Before tagging, on the Windows 11 machine, using only your own network:
 - [ ] Cancel a running `/24` scan: status says cancelled, no `nmap.exe` left in Task Manager
 - [ ] Press Scan twice quickly: second attempt is refused (cooldown), no crash
 - [ ] Export a PDF and a CSV; open the PDF (branding, page numbers, tables) and the CSV in Excel
-- [ ] Import a Suricata EVE file and a Zeek conn.log; open a PCAP in Packets; check the topology
+- [ ] Network Map: your Wi-Fi name, router and this computer are right; press Refresh and compare the device count with your router's admin page
+- [ ] Discover devices opens Reconnaissance pre-filled with your /24 and the authorisation box unticked
+- [ ] Export the map as PDF; check the diagram, the device table and the footer
+- [ ] Import a Suricata EVE file and a Zeek conn.log; open a PCAP in Packets; check the map
 - [ ] Create an investigation, link evidence, export its PDF report
 - [ ] Close and reopen: history persists; incomplete scans are marked; Audit log opens
 - [ ] Rename the history database temporarily: the app starts cleanly with a new one

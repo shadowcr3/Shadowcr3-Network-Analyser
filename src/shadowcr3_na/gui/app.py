@@ -9,6 +9,8 @@ from shadowcr3_na.core.errors import StorageError
 from shadowcr3_na.logging_setup import configure_logging
 from shadowcr3_na.storage.db import connect
 
+from .icons import brand_icon
+from .theme import apply_theme
 from .workstation import Workstation
 
 log = logging.getLogger(__name__)
@@ -16,7 +18,10 @@ log = logging.getLogger(__name__)
 
 def main() -> int:
     app = QApplication.instance() or QApplication(sys.argv)
+    assert isinstance(app, QApplication)
     app.setApplicationName("Shadowcr3 Network Analyzer")
+    app.setWindowIcon(brand_icon())
+    apply_theme(app, "dark")
     try:
         configure_logging()
     except OSError:

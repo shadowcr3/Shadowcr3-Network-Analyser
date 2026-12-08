@@ -3,29 +3,27 @@
 ```
 src/shadowcr3_na/
   core/        no Qt, no SQLite: scope, policy, runner (Nmap adapter), parser, scanner, export (CSV),
-               importers/ (Suricata EVE, Zeek, TShark), netmon, topology, integrations
+               localnet (router, ARP, Wi-Fi), wifimap (the connection web), importers/ (Suricata
+               EVE, Zeek, TShark), integrations, environment
   storage/     SQLite: db (migrations), repository (scans), inventory (assets, connections, alerts,
                imports), investigations, audit (append-only log)
-  reports/     branded PDF reports (ReportLab): scan assessment and investigation
-  gui/         PySide6: workstation shell, pages/ (dashboard, topology, assets, packets, alerts,
-               investigations, integrations), main_window (reconnaissance), tasks, charts, theme
-  cli.py       argparse front end over the same core and storage
-  paths.py, logging_setup.py
+  reports/     branded PDF reports (ReportLab): scan, investigation, network map
+  gui/         PySide6: workstation (branded shell, lazy pages), pages/ (network_map + map_view,
+               assets, packets, alerts, investigations, integrations), main_window (reconnaissance),
+               icons, theme (one brand stylesheet), tasks, common
+  cli.py, branding.py, paths.py, logging_setup.py
 ```
 
-Flow of one scan: front end validates scope, assesses impact (confirmation), writes
-`scan_requested`/`scan_started`, then `core.scanner.scan()` runs: validate -> impact check ->
-guard slot -> locate and version-check Nmap -> `run_nmap` (argument list, deadline, cancel, tree kill)
--> `parse_nmap_xml` -> `ScanResult` with provenance. The front end then saves the result and
-writes exactly one terminal audit event.
+How the map works: `core.localnet` reads the routing table, ARP cache and Wi-Fi status in a background
+task. The page stores neighbours as assets (`source: arp-table`), then `core.wifimap.build_wifi_map`
+combines assets and observed conversations into nodes and evidence-labelled edges. `web_layout` places
+the router in the centre and devices on elliptical rings spaced by arc length, so labels never collide
+however many devices there are. The view rebuilds only when the map's signature changes.
 
-Rules that keep it safe and testable:
+Rules that keep it safe, testable and fast:
 
-- The worker thread only runs Nmap. Widgets and the SQLite connection stay on the main thread.
-- `core` raises typed errors, each with a `category` used by the audit log and exit codes.
-- The core enforces policy itself (`ConfirmationRequired`, `ScanBusy`, `CooldownActive`), so a
-  front end cannot skip it.
-- Schema changes are versioned migrations run inside one transaction with an automatic backup.
-
-Mapping to the PRD layers: presentation = `gui/`; services = `core/scanner`, `core/policy`;
-integration adapter = `core/runner` + `core/parser` (Nmap); storage = `storage/`.
+- Background tasks never touch widgets or the SQLite connection; results return as queued signals.
+- `core` raises typed errors with a `category`; the core enforces policy itself.
+- Pages are built on first visit; ReportLab and psutil load only when needed (tested).
+- Animation and refresh timers run only while a view is visible.
+- Schema changes are versioned migrations in one transaction with an automatic backup.

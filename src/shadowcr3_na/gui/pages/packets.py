@@ -34,7 +34,7 @@ from shadowcr3_na.core.importers.tshark import (
 from shadowcr3_na.core.records import ImportResult, PacketRecord
 from shadowcr3_na.storage import inventory as inv
 
-from ..common import plain_label, safe_audit
+from ..common import page_header, plain_label, safe_audit
 from ..tasks import TaskRunner
 
 log = logging.getLogger(__name__)
@@ -124,6 +124,11 @@ class PacketsPage(QWidget):
         for w in (self._search, self._ws_btn, self._topo_btn):
             row2.addWidget(w, 1 if w is self._search else 0)
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(18, 16, 18, 12)
+        layout.setSpacing(10)
+        layout.addWidget(page_header(
+            'Packets',
+            'Inspect PCAP and PCAPNG files offline with TShark. Nothing is captured live.'))
         layout.addLayout(row1)
         layout.addLayout(row2)
         layout.addWidget(self._progress)

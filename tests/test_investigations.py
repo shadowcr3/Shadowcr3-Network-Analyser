@@ -2,6 +2,7 @@ import json
 from datetime import datetime, timezone
 
 import pytest
+from test_importers import ALERT, write_lines
 
 from shadowcr3_na.core.importers.eve import parse_eve
 from shadowcr3_na.core.models import Host, ScanResult
@@ -9,7 +10,6 @@ from shadowcr3_na.storage import inventory as inv
 from shadowcr3_na.storage import investigations as inves
 from shadowcr3_na.storage.db import connect
 from shadowcr3_na.storage.repository import save_scan
-from test_importers import ALERT, write_lines
 
 
 @pytest.fixture

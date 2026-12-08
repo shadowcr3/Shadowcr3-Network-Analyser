@@ -1,3 +1,5 @@
+"""Command-line front end. Safe by default: no scan runs without an attestation, a
+valid in-scope target, a writable audit log, and (for large scans) confirmation."""
 from __future__ import annotations
 
 import argparse
@@ -12,16 +14,19 @@ from typing import Any
 from shadowcr3_na import __version__
 from shadowcr3_na.core import errors as E
 from shadowcr3_na.core.environment import check_environment
+from shadowcr3_na.core.localnet import detect_local_network, read_neighbors
 from shadowcr3_na.core.models import ScanResult
 from shadowcr3_na.core.policy import DEFAULT_LIMITS, ScanGuard, assess_impact
 from shadowcr3_na.core.profiles import PROFILES
 from shadowcr3_na.core.scanner import scan
 from shadowcr3_na.core.scope import validate_target
+from shadowcr3_na.core.wifimap import build_wifi_map
 from shadowcr3_na.logging_setup import configure_logging
 from shadowcr3_na.paths import default_db_path, log_dir
 from shadowcr3_na.reports import write_scan_report
 from shadowcr3_na.storage import audit
 from shadowcr3_na.storage.db import connect
+from shadowcr3_na.storage.inventory import list_assets, list_connections, record_neighbors
 from shadowcr3_na.storage.repository import (
     delete_scan,
     get_raw_xml,
@@ -44,6 +49,7 @@ EXIT_RATE_LIMITED = 8
 EXIT_STORAGE = 9
 EXIT_INTERRUPTED = 130
 
+# First isinstance match wins: subclasses before their base classes.
 _EXIT_BY_ERROR: tuple[tuple[type[Exception], int], ...] = (
     (E.InvalidTarget, EXIT_USAGE),
     (E.ScopeViolation, EXIT_SCOPE),
@@ -240,6 +246,43 @@ def _cmd_history(args: argparse.Namespace, conn: sqlite3.Connection, _g: ScanGua
     return EXIT_USAGE
 
 
+def _cmd_map(args: argparse.Namespace, conn: sqlite3.Connection, _g: ScanGuard | None) -> int:
+    """Read the OS ARP table (passive; nothing is sent), update the inventory and show the web."""
+    from datetime import datetime, timezone
+
+    net = detect_local_network()
+    neighbors = read_neighbors(local_ip=net.local_ip)
+    present = frozenset(n.ip for n in neighbors)
+    record_neighbors(conn, neighbors, datetime.now(timezone.utc))
+    wmap = build_wifi_map(net, list_assets(conn), list_connections(conn), present)
+    wifi = net.wifi
+    print(f"Wi-Fi: {wifi.ssid} (signal {wifi.signal_percent}%)" if wifi and wifi.ssid
+          else "Wi-Fi: not connected over Wi-Fi")
+    print(f"Router: {net.gateway or 'not detected'}   This computer: {net.local_ip or 'unknown'}   "
+          f"Subnet: {net.subnet or 'unknown'}")
+    print(f"Devices online: {wmap.online}   known: {wmap.known}   new: {wmap.new}\n")
+    print(f"{'IP':<16}{'Name':<26}{'MAC':<19}{'Status':<22}Role")
+    for n in wmap.nodes:
+        if n.role == "external":
+            continue
+        status = "online" if n.present else "not seen recently"
+        role = {"gateway": "router", "self": "this computer"}.get(n.role, "")
+        name = n.hostname or (n.label if n.role == "gateway" else "-")
+        print(f"{n.ip or '-':<16}{name[:24]:<26}{n.mac or '-':<19}{status:<22}{role}")
+    print(f"\n{wmap.notice}")
+    if args.pdf:
+        from shadowcr3_na.reports.map_report import build_map_pdf
+
+        try:
+            info = build_map_pdf(wmap, args.pdf)
+        except (OSError, ValueError) as exc:
+            return _fail(f"export failed: {exc}", EXIT_FAILED)
+        _safe_audit(conn, "report_exported", None, kind="network_map", path=str(info.path),
+                    sha256=info.sha256, size=info.size)
+        print(f"Report written: {info.path}  (sha256 {info.sha256[:16]}...)")
+    return EXIT_OK
+
+
 def _cmd_audit(args: argparse.Namespace, conn: sqlite3.Connection, _g: ScanGuard | None) -> int:
     events = audit.list_events(conn, args.limit)
     if not events:
@@ -303,6 +346,10 @@ def _build_parser() -> argparse.ArgumentParser:
     hp.add_argument("--yes", action="store_true")
     hi.set_defaults(func=_cmd_history)
 
+    mp = sub.add_parser("map", help="show the devices on your network as a connection web")
+    mp.add_argument("--pdf", metavar="PATH", help="also write a branded PDF of the map")
+    mp.set_defaults(func=_cmd_map)
+
     au = sub.add_parser("audit", help="show the audit log")
     au.add_argument("--limit", type=int, default=50)
     au.set_defaults(func=_cmd_audit)
@@ -317,7 +364,7 @@ def main(argv: Sequence[str] | None = None, *, guard: ScanGuard | None = None) -
     try:
         configure_logging()
     except OSError:
-        pass  
+        pass  # logging must never block a safe operation
     if args.command == "doctor":
         return _cmd_doctor(args)
     try:

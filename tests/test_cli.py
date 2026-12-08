@@ -150,3 +150,21 @@ def test_export_flags_write_reports_and_audit_hashes(db, guard, fake_nmap, tmp_p
     exported = [e for e in events(db) if e[0] == "report_exported"]
     assert pdf.read_bytes().startswith(b"%PDF-") and csv_out.exists() and len(exported) == 2
     assert all(len(e[1]["sha256"]) == 64 for e in exported)
+
+
+def test_map_command_shows_the_web_and_exports_a_pdf(db, guard, tmp_path, monkeypatch, capsys):
+    from shadowcr3_na.core.localnet import LocalNetwork, Neighbor, WifiInfo
+
+    net = LocalNetwork("Wi-Fi", "192.168.1.23", "192.168.1.0/24", "192.168.1.1", "AA:BB:CC:00:00:02",
+                       WifiInfo("HomeNet", None, 87, "Wi-Fi", None, None))
+    neighbors = [Neighbor("192.168.1.1", "A4:2B:B0:11:22:33"), Neighbor("192.168.1.20", "02:11:22:33:44:55")]
+    monkeypatch.setattr(cli, "detect_local_network", lambda: net)
+    monkeypatch.setattr(cli, "read_neighbors", lambda **k: neighbors)
+    out = tmp_path / "map.pdf"
+    assert run(db, guard, "map", "--pdf", str(out)) == 0
+    text = capsys.readouterr().out
+    assert "Wi-Fi: HomeNet (signal 87%)" in text and "Router: 192.168.1.1" in text
+    assert "192.168.1.20" in text and "this computer" in text and "partial view" in text
+    assert out.read_bytes().startswith(b"%PDF-")
+    assert events(db)[-1][0] == "report_exported" and events(db)[-1][1]["kind"] == "network_map"
+    assert run(db, guard, "map", "--pdf", str(tmp_path / "x" / "map.pdf")) == 6

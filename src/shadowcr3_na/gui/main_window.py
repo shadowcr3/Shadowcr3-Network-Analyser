@@ -210,6 +210,13 @@ class MainWindow(QMainWindow):
                 "restarted. See the audit log."
             )
 
+    def prefill(self, target: str, profile: str) -> None:
+        """Pre-fill the form. The authorisation box is never ticked on the user's behalf."""
+        self._target_edit.setText(target)
+        idx = self._profile_box.findData(profile)
+        if idx >= 0:
+            self._profile_box.setCurrentIndex(idx)
+
     # ---- state --------------------------------------------------------
 
     def _can_scan(self) -> bool:
@@ -438,8 +445,6 @@ class MainWindow(QMainWindow):
             _YES_NO, QMessageBox.StandardButton.No,
         )
         if answer != QMessageBox.StandardButton.Yes:
-
-
             return
         scan_id = item.data(Qt.ItemDataRole.UserRole)
         delete_scan(self._conn, scan_id)
@@ -493,4 +498,3 @@ class MainWindow(QMainWindow):
             self._thread.cancel()
             self._thread.wait(10000)  # never destroy a running QThread
             self._finish_job("scan_cancelled", reason="window_closed")
-

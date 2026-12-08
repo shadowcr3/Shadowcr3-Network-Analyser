@@ -3,6 +3,7 @@ from __future__ import annotations
 import sqlite3
 
 from PySide6.QtCore import Qt, Signal
+from PySide6.QtGui import QBrush, QColor
 from PySide6.QtWidgets import (
     QComboBox,
     QFileDialog,
@@ -25,6 +26,7 @@ from ..common import (
     NumItem,
     choose_investigation,
     make_table,
+    page_header,
     plain_label,
     safe_audit,
     selected_data,
@@ -32,6 +34,7 @@ from ..common import (
 from ..tasks import TaskRunner
 
 SEVERITY = {1: "High", 2: "Medium", 3: "Low"}
+SEVERITY_COLOR = {1: "#E5484D", 2: "#D98E04", 3: "#3B82F6"}
 HEADERS = ("Severity", "Time (UTC)", "Signature", "Source", "Destination", "Proto/Port", "Status",
            "Tool")
 INDICATOR_NOTE = ("An alert is an indicator from a detection engine. It is not confirmation of an "
@@ -69,6 +72,11 @@ class AlertsPage(QWidget):
         for b in (*self._buttons.values(), self._note_btn, self._add_btn):
             row2.addWidget(b)
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(18, 16, 18, 12)
+        layout.setSpacing(10)
+        layout.addWidget(page_header(
+            'Alerts',
+            'Triage Suricata alerts. Each one is an indicator to investigate, not a verdict.'))
         layout.addLayout(row1)
         layout.addWidget(self._progress)
         layout.addWidget(self._table, 2)
@@ -89,11 +97,15 @@ class AlertsPage(QWidget):
         selected = selected_data(self._table)
         alerts = inv.list_alerts(self._conn, self._status_box.currentData())
         table = self._table
+        bold = table.font()
+        bold.setBold(True)
         table.setSortingEnabled(False)
         table.setRowCount(len(alerts))
         for row, a in enumerate(alerts):
             sev = NumItem(4 - a.severity, SEVERITY.get(a.severity, str(a.severity)))
             sev.setData(Qt.ItemDataRole.UserRole, a.id)
+            sev.setForeground(QBrush(QColor(SEVERITY_COLOR.get(a.severity, "#888888"))))
+            sev.setFont(bold)
             table.setItem(row, 0, sev)
             for col, text in enumerate((f"{a.ts:%Y-%m-%d %H:%M:%S}", a.signature, a.src or "?",
                                         a.dst or "?",

@@ -19,7 +19,8 @@ from shadowcr3_na.storage import audit
 from shadowcr3_na.storage import inventory as inv
 
 from ..audit_dialog import AuditDialog
-from ..common import confirm, make_table, plain_label, safe_audit, selected_data
+from ..common import confirm, make_table, page_header, plain_label, safe_audit, selected_data
+from ..tasks import TaskRunner
 
 HEADERS = ("Integration", "Mode", "Sends traffic", "Privileges", "Available", "Version",
            "Capabilities", "Status")
@@ -35,6 +36,7 @@ class IntegrationsPage(QWidget):
         super().__init__(parent)
         self._conn = conn
         self._paths = (nmap_path, tshark_path, wireshark_path)
+        self._tasks = TaskRunner(self)
         self._tools = make_table(HEADERS)
         self._imports = make_table(IMPORT_HEADERS)
         self._recheck = QPushButton("Re-check tools")
@@ -47,6 +49,11 @@ class IntegrationsPage(QWidget):
         buttons.addStretch(1)
         buttons.addWidget(self._remove_btn)
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(18, 16, 18, 12)
+        layout.setSpacing(10)
+        layout.addWidget(page_header(
+            'Integrations',
+            'What this computer can do, imported evidence with hashes, and the audit log.'))
         layout.addWidget(plain_label("Integrations: availability is detected, never assumed. "
                                      "Optional tools can be missing without affecting the rest."))
         layout.addWidget(self._tools, 2)
@@ -55,6 +62,7 @@ class IntegrationsPage(QWidget):
         layout.addLayout(buttons)
         layout.addWidget(self._health)
         self._recheck.clicked.connect(self.refresh)
+        self._tasks.busy_changed.connect(lambda busy: self._recheck.setEnabled(not busy))
         self._audit_btn.clicked.connect(lambda: AuditDialog(self._conn, self).exec())
         self._remove_btn.clicked.connect(self._remove_import)
         self._imports.itemSelectionChanged.connect(
@@ -62,12 +70,16 @@ class IntegrationsPage(QWidget):
         self.refresh()
 
     def refresh(self) -> None:
-        self._fill_tools()
         self._fill_imports()
         self._health.setText(self._health_text())
+        if not self._tasks.busy:  # tool detection runs subprocesses: keep it off the UI thread
+            self._recheck.setEnabled(False)
+            self._tasks.start(lambda _cancel: discover_integrations(*self._paths), self._fill_tools,
+                              lambda category, message: self._health.setText(
+                                  f"Tool detection failed ({category}): {message}"))
 
-    def _fill_tools(self) -> None:
-        tools = discover_integrations(*self._paths)
+    def _fill_tools(self, tools: list) -> None:
+        self._recheck.setEnabled(True)
         t = self._tools
         t.setSortingEnabled(False)
         t.setRowCount(len(tools))
@@ -104,7 +116,7 @@ class IntegrationsPage(QWidget):
         lim = DEFAULT_LIMITS
         return (f"Policies: active scans run one at a time, max {lim.max_rate_pps} packets/s, "
                 f"{lim.max_retries} retries, {lim.cooldown_s:g} s cooldown. Imports are capped "
-                "(256 MB, 200,000 records). Charts refresh once per second and only while visible.\n"
+                "(256 MB, 200,000 records). The network map refreshes every 10 s, only while visible.\n"
                 f"Data folder: {data_root()}  |  History database: {Path(db).name} ({size})  |  "
                 f"Logs: {log_dir()}  |  Unfinished jobs awaiting review: {stale}\n"
                 "All data stays on this computer. Nothing is uploaded.")
@@ -123,3 +135,6 @@ class IntegrationsPage(QWidget):
                    sha256=row.sha256)
         self.refresh()
         self.data_changed.emit()
+
+    def shutdown(self) -> None:
+        self._tasks.shutdown()

@@ -5,7 +5,6 @@ with a different MAC) is flagged `uncertain` rather than silently merged or over
 """
 from __future__ import annotations
 
-import ipaddress
 import json
 import sqlite3
 from datetime import datetime
@@ -21,22 +20,11 @@ from shadowcr3_na.core.records import (
     ImportResult,
     ImportRow,
 )
-from shadowcr3_na.core.scope import DEFAULT_ALLOWED
+from shadowcr3_na.core.scope import is_local_address
 
 ALERT_STATUSES = ("new", "acknowledged", "resolved", "false_positive")
 _MAX_SOURCES = 20
 _MAX_NOTE = 2000
-_V6_LOCAL = ipaddress.ip_network("fc00::/7")
-
-
-def is_local_address(ip: str) -> bool:
-    try:
-        addr = ipaddress.ip_address(ip)
-    except ValueError:
-        return False
-    if isinstance(addr, ipaddress.IPv4Address):
-        return any(addr in net for net in DEFAULT_ALLOWED)
-    return addr.is_loopback or addr.is_link_local or addr in _V6_LOCAL
 
 
 def _ts(value: datetime) -> str:
@@ -310,3 +298,18 @@ def alerts_for_ip(conn: sqlite3.Connection, ip: str, limit: int = 50) -> list[Al
         "SELECT * FROM alerts WHERE src = ? OR dst = ? ORDER BY severity ASC, ts DESC LIMIT ?",
         (ip, ip, limit))
     return [_row_to_alert(r) for r in rows]
+
+
+def record_neighbors(conn: sqlite3.Connection, neighbors: list, seen: datetime) -> list[str]:
+    """Upsert devices read from the OS ARP table. Returns the IPs seen for the first time."""
+    existing = {r[0] for r in conn.execute("SELECT ip FROM assets")}
+    new: list[str] = []
+    with conn:
+        for n in neighbors:
+            if not is_local_address(n.ip):
+                continue
+            upsert_asset(conn, n.ip, source="arp-table", first_seen=seen, mac=n.mac)
+            if n.ip not in existing:
+                existing.add(n.ip)
+                new.append(n.ip)
+    return new

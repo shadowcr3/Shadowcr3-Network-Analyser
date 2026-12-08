@@ -1,3 +1,4 @@
+"""One background task at a time per page. Workers never touch widgets or the database."""
 from __future__ import annotations
 
 import logging
@@ -14,7 +15,7 @@ log = logging.getLogger(__name__)
 
 class TaskThread(QThread):
     succeeded = Signal(object)
-    failed = Signal(str, str)  
+    failed = Signal(str, str)  # category, user-presentable message
     cancelled = Signal()
 
     def __init__(self, fn: Callable[[threading.Event], Any], parent: QObject | None = None) -> None:
@@ -32,7 +33,7 @@ class TaskThread(QThread):
             self.cancelled.emit()
         except Shadowcr3Error as exc:
             self.failed.emit(exc.category, str(exc))
-        except Exception as exc: 
+        except Exception as exc:  # a bug, not an expected failure
             log.exception("background task crashed")
             self.failed.emit("internal", f"Unexpected error: {exc}")
         else:
@@ -84,4 +85,4 @@ class TaskRunner(QObject):
         if thread is not None:
             thread.deleteLater()
         self.busy_changed.emit(False)
-        
+ 

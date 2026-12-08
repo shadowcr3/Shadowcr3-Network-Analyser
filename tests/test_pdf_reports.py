@@ -165,3 +165,53 @@ def test_investigation_pdf(conn, tmp_path):
         build_investigation_pdf(conn, 999, tmp_path / "x.pdf")
     with pytest.raises(ValueError):
         build_investigation_pdf(conn, iid, tmp_path / "x.md")
+
+
+# ---- network map report ------------------------------------------------------------------------------------
+
+
+def test_map_pdf_is_branded_and_lists_every_device(tmp_path):
+    from datetime import timedelta
+
+    from shadowcr3_na.core.localnet import LocalNetwork, WifiInfo
+    from shadowcr3_na.core.records import AssetRow
+    from shadowcr3_na.core.wifimap import build_wifi_map
+    from shadowcr3_na.reports.map_report import build_map_pdf
+
+    net = LocalNetwork("Wi-Fi", "192.168.1.23", "192.168.1.0/24", "192.168.1.1", "AA:BB:CC:00:00:02",
+                       WifiInfo("Home <b>Net</b>", None, 87, "Wi-Fi", "802.11ax", 36))
+    mk = lambda i, ip, host, mac, first, last: AssetRow(  # noqa: E731
+        i, ip, mac, None, host, first, last, ("arp-table",), False, None)
+    assets = [mk(1, "192.168.1.1", "router.lan", "A4:2B:B0:11:22:33", NOW - timedelta(days=9), NOW),
+              mk(2, "192.168.1.20", "pixel-8", "02:11:22:33:44:55", NOW - timedelta(days=9), NOW),
+              mk(3, "192.168.1.31", "tv\x1b[31m", "D8:5D:4C:01:02:03", NOW - timedelta(minutes=5), NOW),
+              mk(4, "192.168.1.40", None, "10:7B:44:AA:BB:CC", NOW - timedelta(days=9), NOW - timedelta(days=2))]
+    wmap = build_wifi_map(net, assets, [], frozenset({"192.168.1.20"}), now=NOW)
+    info = build_map_pdf(wmap, tmp_path / "map.pdf")
+    reader = PdfReader(str(info.path))
+    assert reader.metadata.title == "Network Map Report" and reader.metadata.author == "Shadowcr3 Network Analyzer"
+    text = " ".join(pdf_text(info.path).split())
+    assert "SHADOWCR3" in text.replace(" ", "") and "Network Map Report" in text and "Page 1 of" in text
+    assert "Home <b>Net</b>" in text and "Connection map" in text and "partial view" in text
+    for expected in ("router.lan", "pixel-8", "192.168.1.31", "192.168.1.40", "private MAC", "new",
+                     "last seen", "online", "this computer"):
+        assert expected in text, expected
+    assert "\x1b" not in text and info.sha256 == hashlib.sha256(info.path.read_bytes()).hexdigest()
+
+
+def test_map_pdf_handles_a_large_network_and_an_unknown_router(tmp_path):
+    from shadowcr3_na.core.localnet import LocalNetwork
+    from shadowcr3_na.core.records import AssetRow
+    from shadowcr3_na.core.wifimap import build_wifi_map
+    from shadowcr3_na.reports.map_report import build_map_pdf
+
+    assets = [AssetRow(i, f"192.168.1.{i}", f"AA:BB:CC:00:00:{i:02X}", None, f"host-{i}", NOW, NOW,
+                       ("arp-table",), False, None) for i in range(2, 120)]
+    wmap = build_wifi_map(LocalNetwork(), assets, [], now=NOW)
+    info = build_map_pdf(wmap, tmp_path / "big.pdf")
+    reader = PdfReader(str(info.path))
+    total = len(reader.pages)
+    assert total >= 3
+    for n, page in enumerate(reader.pages, 1):
+        assert f"Page {n} of {total}" in page.extract_text()
+    assert "Router (not detected)" in pdf_text(info.path) or "not detected" in pdf_text(info.path)

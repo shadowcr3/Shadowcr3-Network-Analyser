@@ -2,6 +2,7 @@ import json
 from datetime import datetime, timedelta, timezone
 
 import pytest
+from test_importers import ALERT, ZEEK_TSV, write_lines
 
 from shadowcr3_na.core.importers.eve import parse_eve
 from shadowcr3_na.core.importers.zeek import parse_zeek_conn
@@ -9,7 +10,6 @@ from shadowcr3_na.core.models import Host, ScanResult
 from shadowcr3_na.storage import inventory as inv
 from shadowcr3_na.storage.db import connect
 from shadowcr3_na.storage.repository import save_scan
-from test_importers import ALERT, ZEEK_TSV, write_lines
 
 T0 = datetime(2026, 10, 24, 10, 0, tzinfo=timezone.utc)
 
@@ -107,3 +107,18 @@ def test_counts_for_the_dashboard(conn, tmp_path):
     c = inv.counts(conn)
     assert (c["alerts_total"], c["alerts_open"], c["scans"], c["imports"]) == (1, 1, 1, 1)
     assert c["last_scan"] == T0
+
+
+def test_arp_neighbours_become_assets_and_report_new_devices(conn):
+    from shadowcr3_na.core.localnet import Neighbor
+
+    first = [Neighbor("192.168.1.1", "A4:2B:B0:11:22:33"), Neighbor("192.168.1.20", "DE:AD:BE:EF:00:01"),
+             Neighbor("8.8.8.8", "AA:AA:AA:AA:AA:AA")]
+    assert inv.record_neighbors(conn, first, T0) == ["192.168.1.1", "192.168.1.20"]  # public is ignored
+    again = inv.record_neighbors(conn, first + [Neighbor("192.168.1.30", "02:00:00:00:00:30")],
+                                 T0 + timedelta(minutes=5))
+    assert again == ["192.168.1.30"]
+    router = next(a for a in inv.list_assets(conn) if a.ip == "192.168.1.1")
+    assert router.sources == ("arp-table",) and router.last_seen == T0 + timedelta(minutes=5)
+    inv.record_neighbors(conn, [Neighbor("192.168.1.20", "BB:BB:BB:BB:BB:BB")], T0)
+    assert next(a for a in inv.list_assets(conn) if a.ip == "192.168.1.20").uncertain  # MAC changed

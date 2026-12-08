@@ -23,6 +23,14 @@ path is the default; there is intentionally **no** "unrestricted" mode.
 | Untrusted output | Nmap XML parsed with `defusedxml`; output size capped; control characters stripped |
 | Honest results | Partial scans are labelled incomplete; "no hosts" never claims the network is empty |
 
+## Passive reads (Network Map)
+
+The map runs `route`/`ip`/`arp`/`netsh`/`nmcli` as argument lists (never a shell) with a short
+timeout and bounded output, and only reads state the operating system already holds. It sends nothing
+to the network. "Discover devices" and "Scan this device" only pre-fill the Reconnaissance form: the
+authorisation box is never ticked automatically, and every existing scope, impact and audit control
+still applies. Exported maps list devices, MAC addresses and the Wi-Fi name, so export asks first.
+
 ## Audit trail
 
 Every request, refusal, start, cancel, completion, failure, export, deletion and prune is

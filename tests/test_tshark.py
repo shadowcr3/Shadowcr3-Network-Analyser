@@ -4,8 +4,8 @@ import threading
 import time
 
 import pytest
-
 from pcapgen import SAMPLE, make_pcap
+
 from shadowcr3_na.core.errors import InputRejected, ScanCancelled, ScanFailed, ScanTimeout, ToolNotFound
 from shadowcr3_na.core.importers import tshark
 from shadowcr3_na.core.importers.tshark import (

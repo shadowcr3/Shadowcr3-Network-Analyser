@@ -18,10 +18,9 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from shadowcr3_na.reports.investigation_report import build_investigation_pdf
 from shadowcr3_na.storage import investigations as inves
 
-from ..common import confirm, make_table, plain_label, safe_audit, selected_data
+from ..common import confirm, make_table, page_header, plain_label, safe_audit, selected_data
 
 HEADERS = ("Kind", "Ref", "Evidence", "Added (UTC)", "Note")
 
@@ -77,6 +76,11 @@ class InvestigationsPage(QWidget):
         split.addWidget(right)
         split.setStretchFactor(1, 3)
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(18, 16, 18, 12)
+        layout.setSpacing(10)
+        layout.addWidget(page_header(
+            'Investigations',
+            'Link evidence, record conclusions and export an evidence-backed PDF report.'))
         layout.addWidget(split)
         self._list.currentItemChanged.connect(self._on_selected)
         self._new_btn.clicked.connect(self._create)
@@ -188,6 +192,8 @@ class InvestigationsPage(QWidget):
         if self._current is None:
             return
         try:
+            from shadowcr3_na.reports.investigation_report import build_investigation_pdf  # lazy
+
             info = build_investigation_pdf(self._conn, self._current, path)
         except (OSError, ValueError) as exc:
             self._info.setText(f"Export failed: {exc}")

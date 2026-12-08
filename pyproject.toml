@@ -9,7 +9,7 @@ description = "Network discovery and analysis for networks you own or are author
 readme = "README.md"
 requires-python = ">=3.10"
 authors = [{ name = "Shadowcr3" }]
-dependencies = ["defusedxml>=0.7.1", "psutil>=5.9", "networkx>=3.0", "reportlab>=4.0"]
+dependencies = ["defusedxml>=0.7.1", "psutil>=5.9", "reportlab>=4.0"]
 
 [project.optional-dependencies]
 gui = ["PySide6>=6.6"]
@@ -44,5 +44,5 @@ explicit_package_bases = true
 python_version = "3.10"
 
 [[tool.mypy.overrides]]
-module = ["networkx", "networkx.*", "reportlab", "reportlab.*"]
+module = ["reportlab", "reportlab.*"]
 ignore_missing_imports = true

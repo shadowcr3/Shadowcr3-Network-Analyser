@@ -16,7 +16,15 @@ from PySide6.QtWidgets import (
 from shadowcr3_na.storage import inventory as inv
 from shadowcr3_na.storage import investigations as inves
 
-from ..common import IpItem, choose_investigation, make_table, plain_label, safe_audit, selected_data
+from ..common import (
+    IpItem,
+    choose_investigation,
+    make_table,
+    page_header,
+    plain_label,
+    safe_audit,
+    selected_data,
+)
 
 HEADERS = ("IP", "MAC", "Vendor", "Hostname", "First seen", "Last seen", "Sources", "Identity")
 
@@ -40,6 +48,11 @@ class AssetsPage(QWidget):
         top.addWidget(self._search, 1)
         top.addWidget(self._add_btn)
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(18, 16, 18, 12)
+        layout.setSpacing(10)
+        layout.addWidget(page_header(
+            'Assets',
+            'Every device seen by scans, the ARP table and imports, with where each was seen.'))
         layout.addLayout(top)
         layout.addWidget(self._table, 1)
         layout.addWidget(self._details)

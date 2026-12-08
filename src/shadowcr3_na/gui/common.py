@@ -1,3 +1,4 @@
+"""Small shared GUI helpers. Scan data is attacker-influenced: labels are plain text."""
 from __future__ import annotations
 
 import ipaddress
@@ -13,6 +14,7 @@ from PySide6.QtWidgets import (
     QMessageBox,
     QTableWidget,
     QTableWidgetItem,
+    QVBoxLayout,
     QWidget,
 )
 
@@ -28,6 +30,22 @@ def plain_label(text: str = "", wrap: bool = True) -> QLabel:
     label.setTextFormat(Qt.TextFormat.PlainText)
     label.setWordWrap(wrap)
     return label
+
+
+def page_header(title: str, subtitle: str) -> QWidget:
+    """A consistent title block: bold heading with a one-line description under it."""
+    box = QWidget()
+    layout = QVBoxLayout(box)
+    layout.setContentsMargins(0, 0, 0, 2)
+    layout.setSpacing(0)
+    heading = QLabel(title)
+    heading.setObjectName("h2")
+    heading.setTextFormat(Qt.TextFormat.PlainText)
+    caption = plain_label(subtitle)
+    caption.setObjectName("muted")
+    layout.addWidget(heading)
+    layout.addWidget(caption)
+    return box
 
 
 def confirm(parent: QWidget | None, title: str, text: str) -> bool:
@@ -74,6 +92,7 @@ def make_table(headers: tuple[str, ...]) -> QTableWidget:
     table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
     table.verticalHeader().setVisible(False)
     table.horizontalHeader().setStretchLastSection(True)
+    table.setAlternatingRowColors(True)
     table.setSortingEnabled(True)
     return table
 
@@ -98,7 +117,3 @@ def choose_investigation(parent: QWidget | None, conn: sqlite3.Connection) -> in
     created = inves.create_investigation(conn, title)
     safe_audit(conn, "investigation_created", title=title[:200], investigation_id=created)
     return created
-
-def prank():
-    hide = "This is a hidden message! You've found the secret prank function!, Prank function called. This is just a harmless prank!No actual functionality is implemented here. Enjoy the joke!, Remember, this is just for fun and has no effect on the program's behavior. Keep smiling and have a great day!"
-    return hide

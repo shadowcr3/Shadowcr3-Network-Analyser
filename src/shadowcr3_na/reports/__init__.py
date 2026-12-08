@@ -7,12 +7,12 @@ from pathlib import Path
 from shadowcr3_na.core.export import ReportInfo, write_report
 from shadowcr3_na.core.models import ScanResult
 
-from .scan_report import build_scan_pdf
-
 
 def write_scan_report(result: ScanResult, path: str | os.PathLike[str]) -> ReportInfo:
     suffix = Path(path).suffix.lower()
     if suffix == ".pdf":
+        from .scan_report import build_scan_pdf  # lazy: ReportLab loads only when needed
+
         return build_scan_pdf(result, path)
     if suffix == ".csv":
         return write_report(result, Path(path))
