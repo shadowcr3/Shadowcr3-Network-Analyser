@@ -47,7 +47,7 @@ on read. Nothing is deleted automatically: use the GUI's Delete, or
 CSV reports include network details; the GUI asks before exporting and records each report's SHA-256.
 Log files are rotated (1 MB x 3), structured and redacted for common secret patterns.
 
-## Not covered in v1.2.0
+## Not covered in v1.3.0
 
 - No cross-process scan lock; no restricted environment for the Nmap child process
 - Hostname resolution by Nmap uses your system resolver

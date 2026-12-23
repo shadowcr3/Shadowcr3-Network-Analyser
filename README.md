@@ -21,7 +21,7 @@ branded PDF reports. Python, PySide6, SQLite.
 | Investigations | Link evidence, write notes, export a branded PDF report |
 | Integrations | Detected tools, imported evidence with hashes, policies, audit log |
 
-## Status: v1.2.0
+## Status: v1.3.0
 
 Implemented and tested (245 automated tests): everything above, plus an append-only audit log,
 versioned migrations, cancellation and timeouts, partial-result labelling, redacted rotating logs,
