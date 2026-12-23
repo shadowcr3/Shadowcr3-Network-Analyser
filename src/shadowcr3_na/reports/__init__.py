@@ -1,0 +1,18 @@
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+from shadowcr3_na.core.export import ReportInfo, write_report
+from shadowcr3_na.core.models import ScanResult
+
+
+def write_scan_report(result: ScanResult, path: str | os.PathLike[str]) -> ReportInfo:
+    suffix = Path(path).suffix.lower()
+    if suffix == ".pdf":
+        from .scan_report import build_scan_pdf  
+
+        return build_scan_pdf(result, path)
+    if suffix == ".csv":
+        return write_report(result, Path(path))
+    raise ValueError(f"Unsupported report format '{Path(path).suffix}'. Use .pdf or .csv.")

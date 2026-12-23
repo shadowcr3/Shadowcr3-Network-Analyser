@@ -1,0 +1,40 @@
+from __future__ import annotations
+
+from reportlab.lib.colors import HexColor
+
+NAME, NAME_ACCENT = "SHADOW", "CR3"
+PRODUCT = ("NETWORK", "ANALYZER")
+PRODUCT_TITLE = "Shadowcr3 Network Analyzer"
+
+PAGE = HexColor("#111110")
+SECTION = HexColor("#1B1B19")
+RAISED = HexColor("#272724")
+BORDER = HexColor("#3B3734")
+PRIMARY = HexColor("#EAE6E3")
+SECONDARY = HexColor("#B0AAA4")
+MUTED = HexColor("#85817C")
+ACCENT = HexColor("#B65D50")
+ACCENT_HOVER = HexColor("#C98276")
+
+CRITICAL = HexColor("#D65B57")
+WARNING = HexColor("#D6A052")
+INFORMATION = HexColor("#7D9BA5")
+SUCCESS = HexColor("#78A886")
+
+NAVY = RAISED
+INK = PRIMARY
+SLATE = SECONDARY
+BAND_TEXT = SECONDARY
+ACCENT_DARK = ACCENT
+LIGHT = SECTION
+WHITE = PRIMARY
+OK = SUCCESS
+WARN = WARNING
+BAD = CRITICAL
+
+ROUTER = HexColor("#A99A85")
+DEFAULT_NODE = HexColor("#9A938B")
+SERVER = HexColor("#B65D50")
+CONNECTION = HexColor("#55514B")
+ACTIVE_CONNECTION = HexColor("#C98276")
+SUSPICIOUS = HexColor("#D6A052")
