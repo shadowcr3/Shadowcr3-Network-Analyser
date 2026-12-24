@@ -38,7 +38,7 @@ class Neighbor:
 class Route:
     gateway: str
     interface: str | None = None  
-    local_ip: str | None = None  
+    local_ip: str | None = None 
 
 
 @dataclass(frozen=True, slots=True)
@@ -287,5 +287,5 @@ def detect_local_network(
     except Exception:
         wifi = None
     if wifi and wifi.interface and wifi.interface != iface:
-        wifi = None  
+        wifi = None
     return LocalNetwork(iface, ip, str(subnet), gateway, mac, wifi)

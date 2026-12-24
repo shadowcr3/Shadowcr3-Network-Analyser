@@ -149,7 +149,6 @@ def delete_scan(conn: sqlite3.Connection, scan_id: int) -> bool:
 
 
 def prune_history(conn: sqlite3.Connection, keep_last: int) -> list[int]:
-    """Delete everything but the newest `keep_last` scans. Explicit, never automatic."""
     if keep_last < 0:
         raise ValueError("keep_last must be >= 0")
     ids = [

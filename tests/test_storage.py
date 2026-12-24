@@ -80,7 +80,7 @@ def test_hostile_strings_are_stored_as_data(conn):
 
 
 def test_failed_save_leaves_nothing_behind(conn):
-    bad = make(hosts=(HOST_B, Host("10.0.0.9", "up", ports=(Port({1}, "tcp", "open"),))))  
+    bad = make(hosts=(HOST_B, Host("10.0.0.9", "up", ports=(Port({1}, "tcp", "open"),)))) 
     with pytest.raises(sqlite3.Error):
         save_scan(conn, bad, attested=True)
     assert [count(conn, t) for t in ("scans", "hosts", "raw_output")] == [0, 0, 0]
@@ -162,7 +162,7 @@ def test_migration_v1_to_v2_preserves_data_and_makes_a_backup(tmp_path):
 
 def test_failed_migration_rolls_back_completely(tmp_path, monkeypatch):
     db = tmp_path / "m.sqlite3"
-    connect(db).close() 
+    connect(db).close()  
     bad_next = "CREATE TABLE half_done (x INTEGER); SELECT * FROM table_that_does_not_exist;"
     monkeypatch.setattr(dbmod, "MIGRATIONS", (*dbmod.MIGRATIONS, bad_next))
     monkeypatch.setattr(dbmod, "SCHEMA_VERSION", 4)
@@ -198,7 +198,7 @@ def test_interrupted_jobs_are_detected_once_and_never_restarted(conn):
                            ("done", "scan_completed")):
             conn.execute("INSERT INTO audit_log (ts_utc, event, job_id) VALUES (?, ?, ?)",
                          (old, event, job))
-    audit.record(conn, "scan_started", job_id="running-now")  
+    audit.record(conn, "scan_started", job_id="running-now") 
     assert audit.mark_interrupted(conn) == ["dead"]
     assert audit.mark_interrupted(conn) == []
     events = [e.event for e in audit.list_events(conn)]

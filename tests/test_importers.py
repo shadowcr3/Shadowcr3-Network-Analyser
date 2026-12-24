@@ -26,7 +26,7 @@ def test_timestamp_variants():
     assert parse_iso_ts("2026-10-24T10:00:00.123456+0000").utcoffset().total_seconds() == 0
     assert parse_iso_ts("2026-10-24T10:00:00Z").year == 2026
     assert parse_iso_ts("2026-10-24T10:00:00.5+05:30").utcoffset().total_seconds() == 19800
-    assert parse_iso_ts("2026-10-24T10:00:00").tzinfo is not None  # naive taken as UTC
+    assert parse_iso_ts("2026-10-24T10:00:00").tzinfo is not None 
     assert parse_iso_ts("garbage") is None and parse_iso_ts(None) is None
 
 
@@ -122,7 +122,7 @@ def test_zeek_tsv_is_aggregated_into_conversations(tmp_path):
     assert (web.flows, web.packets, web.bytes, web.dst_port, web.protocol) == (2, 9, 740, 443, "tcp")
     assert web.first_seen.timestamp() == 1761300000 and web.last_seen.timestamp() == 1761300010
     ssh = next(c for c in result.records if c.dst == "10.0.0.1")
-    assert ssh.packets is None and ssh.bytes is None  
+    assert ssh.packets is None and ssh.bytes is None 
 
 
 def test_zeek_json_format(tmp_path):

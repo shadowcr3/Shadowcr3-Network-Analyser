@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from shadowcr3_na import branding as brand
 from shadowcr3_na.core.integrations import discover_integrations
 from shadowcr3_na.core.policy import DEFAULT_LIMITS
 from shadowcr3_na.paths import data_root, default_db_path, log_dir
@@ -43,10 +44,10 @@ class IntegrationsPage(QWidget):
         self._tools = make_table(HEADERS)
         self._imports = make_table(IMPORT_HEADERS)
         self._tools.setItemDelegateForColumn(1, PillDelegate(
-            {"active": "#D6A052", "passive": "#7D9BA5", "import": "#7D9BA5", "planned": "#85817C"},
+            {"active": brand.WARNING, "passive": brand.INFO, "import": brand.TEXT_2, "planned": brand.MUTED},
             self._tools))
         self._tools.setItemDelegateForColumn(
-            4, PillDelegate({"yes": "#78A886", "no": "#85817C"}, self._tools))
+            4, PillDelegate({"yes": brand.SUCCESS, "no": brand.MUTED}, self._tools))
         attach_empty_state(self._imports, "integrations", "No imported evidence",
                            "Imported Suricata, Zeek and capture files appear here with their hash.")
         self._open_btn = BrandButton("Open workspace")

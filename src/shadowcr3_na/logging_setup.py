@@ -52,7 +52,7 @@ def configure_logging(level: int = logging.INFO, directory: Path | None = None) 
             logger.removeHandler(handler)
             handler.close()
     handler = RotatingFileHandler(path, maxBytes=1_000_000, backupCount=3, encoding="utf-8")
-    handler._shadowcr3 = True  # type: ignore[attr-defined]
+    handler._shadowcr3 = True 
     handler.setFormatter(JsonFormatter())
     handler.addFilter(RedactingFilter())
     logger.addHandler(handler)

@@ -5,13 +5,13 @@ pytest.importorskip("PySide6")
 from datetime import datetime, timedelta, timezone 
 
 from helpers import track, wait_for  
-from PySide6.QtCore import QPoint, Qt, QTimer  
+from PySide6.QtCore import QPoint, Qt, QTimer 
 from PySide6.QtTest import QTest  
 from PySide6.QtWidgets import QTableWidget, QWidget  
-from test_importers import ALERT, write_lines  
+from test_importers import ALERT, write_lines 
 
-from shadowcr3_na.core.localnet import LocalNetwork, Neighbor 
-from shadowcr3_na.gui import overlays  
+from shadowcr3_na.core.localnet import LocalNetwork, Neighbor  
+from shadowcr3_na.gui import overlays 
 from shadowcr3_na.gui.overlays import (  
     AnimatedStack,
     CommandPalette,
@@ -20,17 +20,16 @@ from shadowcr3_na.gui.overlays import (
     ToastManager,
     rank,
 )
-from shadowcr3_na.gui.pages.alerts import AlertsPage  
+from shadowcr3_na.gui.pages.alerts import AlertsPage 
 from shadowcr3_na.gui.pages.assets import AssetsPage  
-from shadowcr3_na.gui.pages.integrations import IntegrationsPage  
+from shadowcr3_na.gui.pages.integrations import IntegrationsPage 
 from shadowcr3_na.gui.pages.investigations import InvestigationsPage  
-from shadowcr3_na.gui.pages.network_map import NetworkMapPage 
+from shadowcr3_na.gui.pages.network_map import NetworkMapPage  
 from shadowcr3_na.gui.widgets import (  
-    AuroraLine,
     Backdrop,
     BrandButton,
+    Card,
     HeroPanel,
-    HudCard,
     LiveBadge,
     NavRail,
     PillDelegate,
@@ -79,8 +78,8 @@ def seed_alert(conn, tmp_path, src="192.168.1.20"):
 
 def test_every_widget_paints(qapp):
     for widget in (BrandButton("Go", primary=True), BrandButton("Ghost"), Toggle("Router links"),
-                   StatTile("Online"), SignalBars(), LiveBadge(), HeroPanel(), HudCard(), Backdrop(),
-                   AuroraLine(), NavRail([("A", "map"), ("B", "assets")])):
+                   StatTile("Online"), SignalBars(), LiveBadge(), HeroPanel(), Card(), Backdrop(),
+                   NavRail([("A", "map"), ("B", "assets")])):
         widget.resize(300, 120)
         assert not widget.grab().isNull()
     off = BrandButton("Off", primary=True)
@@ -88,12 +87,11 @@ def test_every_widget_paints(qapp):
     assert not off.grab().isNull()
 
 
-def test_button_hover_and_sheen_animate(qapp):
+def test_button_hover_animates_and_clicks(qapp):
     button = BrandButton("Scan", primary=True)
     button.resize(120, 40)
     button._animate_to(1.0)
     assert wait_for(lambda: button._hover == 1.0)
-    assert wait_for(lambda: button._sheen >= 0.99)
     button._animate_to(0.0)
     assert wait_for(lambda: button._hover == 0.0)
     clicked = []
@@ -121,7 +119,7 @@ def test_segmented_matches_the_combobox_contract(qapp):
     s.currentIndexChanged.connect(changes.append)
     assert (s.count(), s.currentData(), s.currentText(), s.findData(0)) == (3, 24, "24 h", 2)
     s.setCurrentIndex(2)
-    s.setCurrentIndex(2) 
+    s.setCurrentIndex(2)  
     assert changes == [2] and s.currentData() == 0
     s.resize(220, 34)
     QTest.mouseClick(s, Qt.MouseButton.LeftButton, pos=QPoint(20, 17))
@@ -134,7 +132,7 @@ def test_stat_tile_counts_up_to_the_exact_value(qapp):
     tile = StatTile("Devices")
     tile.set_value(3)
     tile.set_value(12)
-    assert tile.text == "12" 
+    assert tile.text == "12"  
     assert wait_for(lambda: tile._shown == "12")
     tile.set_value("n/a")
     assert tile.text == "n/a" and tile._shown == "n/a"
@@ -306,7 +304,7 @@ def test_goto_reaches_every_tool(station, conn, tmp_path):
     assert station.goto(f"investigation:{iid}") and station.investigations._current == iid
     assert station.goto("recon:192.168.1.30|services") and station.current_page() is station.recon
     assert station.recon._target_edit.text() == "192.168.1.30"
-    assert not station.recon._auth_box.isChecked()  # never authorised on the user's behalf
+    assert not station.recon._auth_box.isChecked()  
     assert station.goto("packets") and station.goto("integrations") and station.goto("page:0")
     assert station.current_page() is station.map_page
     assert not station.goto("nonsense:1") and not station.goto("page:99")
@@ -394,7 +392,7 @@ def test_alerts_assets_and_evidence_link_back_to_the_map(qapp, conn, tmp_path):
     page = InvestigationsPage(conn)
     page.navigate.connect(nav.append)
     assert page.select(iid)
-    kinds = {page._items.item(r, 0).text(): r for r in range(page._items.rowCount())}  
+    kinds = {page._items.item(r, 0).text(): r for r in range(page._items.rowCount())} 
     for kind, expected in (("alert", f"alert:{alert.id}"), ("asset", "map:192.168.1.20")):
         page._items.selectRow(kinds[kind])
         page._open_btn.click()

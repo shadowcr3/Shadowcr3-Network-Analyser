@@ -13,7 +13,7 @@ from PySide6.QtWidgets import QFileDialog, QMessageBox
 from shadowcr3_na.gui import main_window as mw  
 from shadowcr3_na.gui.main_window import MainWindow  
 from shadowcr3_na.storage import audit  
-from shadowcr3_na.storage.db import connect  
+from shadowcr3_na.storage.db import connect 
 
 YES = QMessageBox.StandardButton.Yes
 NO = QMessageBox.StandardButton.No

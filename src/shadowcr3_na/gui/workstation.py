@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import sqlite3
 from collections.abc import Callable
-from typing import Any, cast
+from typing import cast
 
-from PySide6.QtCore import QRectF, Qt, QVariantAnimation
+from PySide6.QtCore import QRectF, Qt
 from PySide6.QtGui import (
     QAction,
     QActionGroup,
@@ -12,9 +12,9 @@ from PySide6.QtGui import (
     QColor,
     QFont,
     QKeySequence,
-    QLinearGradient,
     QPainter,
     QPaintEvent,
+    QPen,
 )
 from PySide6.QtWidgets import (
     QApplication,
@@ -44,7 +44,7 @@ from .pages.investigations import InvestigationsPage
 from .pages.network_map import NetworkMapPage
 from .pages.packets import PacketsPage
 from .theme import THEMES, apply_theme
-from .widgets import Backdrop, BrandButton, NavRail, aurora_gradient
+from .widgets import Backdrop, BrandButton, NavRail
 
 SAFE_USE = (
     "Only scan networks and devices you own or are explicitly authorised to assess. Imported "
@@ -61,70 +61,38 @@ class BrandHeader(QWidget):
     def __init__(self) -> None:
         super().__init__()
         self.setFixedHeight(92)
-        self._shine = -1.0
-        self._anim = QVariantAnimation(self)
-        self._anim.setStartValue(-0.4)
-        self._anim.setEndValue(1.6)
-        self._anim.setDuration(7000)
-        self._anim.setLoopCount(-1)
-        self._anim.valueChanged.connect(self._tick)
 
-    def _tick(self, value: Any) -> None:
-        self._shine = float(value)
-        self.update()
-
-    def showEvent(self, event: Any) -> None: 
-        self._anim.start()
-        super().showEvent(event)
-
-    def hideEvent(self, event: Any) -> None:  
-        self._anim.stop()
-        super().hideEvent(event)
-
-    def paintEvent(self, _event: QPaintEvent) -> None:  
-        from . import theme
-        c = theme.current()
+    def paintEvent(self, _event: QPaintEvent) -> None: 
         p = QPainter(self)
         p.setRenderHints(QPainter.RenderHint.Antialiasing | QPainter.RenderHint.TextAntialiasing)
         tile = QRectF(20, 24, 42, 42)
         p.setPen(Qt.PenStyle.NoPen)
-        p.setBrush(QColor(c["accent"]))
-        p.drawRoundedRect(tile, 11, 11)
-        if 0.0 < self._shine < 1.0:
-            band = QLinearGradient(tile.left() + tile.width() * (self._shine - 0.3), tile.top(),
-                                   tile.left() + tile.width() * (self._shine + 0.1), tile.bottom())
-            band.setColorAt(0, QColor(255, 255, 255, 0))
-            band.setColorAt(0.5, QColor(255, 255, 255, 120))
-            band.setColorAt(1, QColor(255, 255, 255, 0))
-            p.save()
-            p.setClipRect(tile)
-            p.fillRect(tile, band)
-            p.restore()
+        p.setBrush(QColor(brand.ACCENT))
+        p.drawRoundedRect(tile, 9, 9)
         mark = QFont()
         mark.setBold(True)
         mark.setPixelSize(14)
         p.setFont(mark)
-        p.setPen(QColor(c["nav"]))
+        p.setPen(QColor(brand.TEXT))
         p.drawText(tile, int(Qt.AlignmentFlag.AlignCenter), "CR3")
         word = QFont()
         word.setBold(True)
         word.setPixelSize(17)
         word.setLetterSpacing(QFont.SpacingType.AbsoluteSpacing, 1.8)
         p.setFont(word)
-        p.setPen(QColor("#FFFFFF"))
+        p.setPen(QColor(brand.TEXT))
         p.drawText(74, 44, brand.NAME)
         width = p.fontMetrics().horizontalAdvance(brand.NAME) + 6 * 1.8
-        p.setPen(QColor(c["accent"]))
+        p.setPen(QColor(brand.ACCENT_HOVER))
         p.drawText(int(74 + width), 44, brand.NAME_ACCENT)
         small = QFont()
         small.setPixelSize(9)
         small.setLetterSpacing(QFont.SpacingType.AbsoluteSpacing, 3.0)
         p.setFont(small)
-        p.setPen(QColor(c["band"]))
-        p.drawText(74, 60, "NETWORK ANALYZER")
-        p.setPen(Qt.PenStyle.NoPen)
-        p.setBrush(aurora_gradient(20, 200))
-        p.drawRoundedRect(QRectF(20, self.height() - 4, 180, 2), 1, 1)
+        p.setPen(QColor(brand.MUTED))
+        p.drawText(74, 60, brand.PRODUCT)
+        p.setPen(QPen(QColor(brand.DIVIDER), 1))
+        p.drawLine(20, self.height() - 3, self.width() - 20, self.height() - 3)
         p.end()
 
 
@@ -230,8 +198,6 @@ class Workstation(QMainWindow):
                                  ("message", self._on_message)):
                 if hasattr(page, signal):
                     getattr(page, signal).connect(slot)
-            if hasattr(page, "notification_changed"):
-                page.notification_changed.connect(self._update_badges)
             if isinstance(page, NetworkMapPage):
                 page.scan_requested.connect(self._open_scan)
         return self._built[index]
@@ -275,8 +241,6 @@ class Workstation(QMainWindow):
             return
         page = self._page(row)
         self._stack.setCurrentIndex(row)
-        if row == MAP and isinstance(page, NetworkMapPage):
-            page.acknowledge_notifications()
         refresh = getattr(page, "refresh", None)
         if callable(refresh) and row != RECON:
             refresh()
@@ -292,7 +256,8 @@ class Workstation(QMainWindow):
     def _update_badges(self) -> None:
         self._nav.set_badge(ALERTS, inv.counts(self._conn)["alerts_open"], "warn")
         page = self._built.get(MAP)
-        self._nav.set_badge(MAP, page.notification_count if isinstance(page, NetworkMapPage) else 0)
+        new = page._chips["New"].text if isinstance(page, NetworkMapPage) else "0"
+        self._nav.set_badge(MAP, int(new) if new.isdigit() else 0)
 
     def goto(self, target: str) -> bool:
         kind, _, ref = target.partition(":")
@@ -420,7 +385,7 @@ class Workstation(QMainWindow):
     def _about(self) -> None:
         QMessageBox.information(self, "Shadowcr3 Network Analyzer", SAFE_USE)
 
-    def closeEvent(self, event: QCloseEvent) -> None:  
+    def closeEvent(self, event: QCloseEvent) -> None: 
         for page in self._built.values():
             shutdown = getattr(page, "shutdown", None)
             if callable(shutdown):

@@ -9,29 +9,29 @@ import pytest
 pytest.importorskip("PySide6")
 
 from helpers import track, wait_for  
-from test_importers import ALERT, ZEEK_TSV, write_lines  
-from pcapgen import SAMPLE, make_pcap 
-from PySide6.QtCore import Qt 
+from pcapgen import SAMPLE, make_pcap  
+from PySide6.QtCore import Qt  
 from PySide6.QtWidgets import QApplication, QInputDialog, QLabel, QMessageBox  
-from test_pdf_reports import pdf_text  
+from test_importers import ALERT, ZEEK_TSV, write_lines  
+from test_pdf_reports import pdf_text 
 
-from shadowcr3_na.core.importers.zeek import parse_zeek_conn  
+from shadowcr3_na.core.importers.zeek import parse_zeek_conn 
 from shadowcr3_na.core.localnet import LocalNetwork, Neighbor, WifiInfo  
 from shadowcr3_na.gui.icons import brand_icon, draw_icon  
 from shadowcr3_na.gui.pages import packets as packets_mod  
 from shadowcr3_na.gui.pages.alerts import AlertsPage  
-from shadowcr3_na.gui.pages.assets import AssetsPage  
-from shadowcr3_na.gui.pages.integrations import IntegrationsPage  
+from shadowcr3_na.gui.pages.assets import AssetsPage 
+from shadowcr3_na.gui.pages.integrations import IntegrationsPage 
 from shadowcr3_na.gui.pages.investigations import InvestigationsPage  
-from shadowcr3_na.gui.pages.map_view import EdgeItem, MapView, NodeItem, _node_color  
-from shadowcr3_na.gui.pages.network_map import NetworkMapPage 
-from shadowcr3_na.gui.pages.packets import PacketsPage 
-from shadowcr3_na.gui.theme import DARK, LIGHT, THEMES, apply_theme, stylesheet  
-from shadowcr3_na.gui.workstation import ASSETS, MAP, Workstation  
+from shadowcr3_na.gui.pages.map_view import EdgeItem, MapView, NodeItem 
+from shadowcr3_na.gui.pages.network_map import NetworkMapPage  
+from shadowcr3_na.gui.pages.packets import PacketsPage  
+from shadowcr3_na.gui.theme import DARK, LIGHT, THEMES, apply_theme, stylesheet 
+from shadowcr3_na.gui.workstation import Workstation  
 from shadowcr3_na.storage import audit  
+from shadowcr3_na.storage import inventory as inv 
+from shadowcr3_na.storage import investigations as inves  
 from shadowcr3_na.storage.db import connect  
-from shadowcr3_na.storage import inventory as inv  
-from shadowcr3_na.storage import investigations as inves 
 
 YES, NO = QMessageBox.StandardButton.Yes, QMessageBox.StandardButton.No
 
@@ -92,9 +92,9 @@ def test_map_page_reads_the_wifi_and_draws_the_web(qapp, conn):
     assert page._title.text() == "HomeNet"
     sub = page._subtitle.text()
     assert "signal 87%" in sub and "router 192.168.1.1" in sub and "192.168.1.0/24" in sub
-    assert page._view.node_count() == 4  
+    assert page._view.node_count() == 4 
     assert page._view.edge_count() == 3  
-    assert [page._chips[k].text for k in ("Online", "Known", "New")] == ["4", "4", "2"]  
+    assert [page._chips[k].text for k in ("Online", "Known", "New")] == ["4", "4", "2"] 
     assert "partial view" in page._status.text()
     assert {a.ip for a in inv.list_assets(conn)} == {"192.168.1.1", "192.168.1.20", "192.168.1.30"}
     assert all(a.sources == ("arp-table",) for a in inv.list_assets(conn))
@@ -143,7 +143,7 @@ def test_toggles_search_and_internet_endpoints(qapp, conn, zeek_log):
     page._inferred.setChecked(True)
     before = page._view.node_count()
     page._external.setChecked(True)
-    assert page._view.node_count() > before  
+    assert page._view.node_count() > before 
     page._external.setChecked(False)
     page._search.setText("192.168.1.30")
     assert page._view.node_count() == 3  
@@ -159,7 +159,7 @@ def test_the_scene_is_only_rebuilt_when_the_map_changes(qapp, conn):
     assert page._view.show_map(page._wmap, map_signature(page._wmap), force=True) is True
     page._view.select_node("192.168.1.20")
     page.refresh()
-    assert page._selected == "192.168.1.20" 
+    assert page._selected == "192.168.1.20"  
 
 
 def test_a_failing_network_read_is_reported_not_fatal(qapp, conn):
@@ -260,21 +260,11 @@ def test_map_view_interaction(qapp, conn):
 
 def test_icons_and_theme_assets_render(qapp):
     for kind in ("map", "assets", "packets", "alerts", "recon", "investigations", "integrations"):
-        icon = draw_icon(kind, "#19C3B1")
+        icon = draw_icon(kind, "#B65D50")
         assert not icon.isNull() and not icon.pixmap(22, 22).isNull()
     assert not brand_icon().isNull()
-    dark_sheet = stylesheet(DARK)
-    light_sheet = stylesheet(LIGHT)
-    assert "#B65D50" in dark_sheet and "#151513" in dark_sheet
-    assert "#19C3B1" in light_sheet
-    assert "QFrame#sidebar" in dark_sheet and "QPushButton[primary" in dark_sheet
-
-
-def test_dark_network_node_colours(qapp):
-    apply_theme(qapp, "dark")
-    assert _node_color("gateway") == "#A99A85"
-    assert _node_color("device") == "#9A938B"
-    assert _node_color("external") == "#9A938B"
+    for sheet in (stylesheet(DARK), stylesheet(LIGHT)):
+        assert "#B65D50" in sheet and "QFrame#sidebar" in sheet and "QHeaderView::section" in sheet
 
 
 def test_assets_page_sorts_numerically_flags_uncertainty_and_filters(qapp, conn, monkeypatch):
@@ -371,7 +361,7 @@ def test_alerts_import_triage_and_evidence(qapp, conn, eve_file, monkeypatch):
     page = track(AlertsPage(conn))
     assert page.import_eve(str(eve_file))
     assert wait_for(lambda: page._table.rowCount() == 3)
-    assert [page._table.item(r, 2).text() for r in range(3)] == ["sig-1", "sig-2", "sig-3"]  # severity order
+    assert [page._table.item(r, 2).text() for r in range(3)] == ["sig-1", "sig-2", "sig-3"]  
     assert "not confirmation of an incident" in page._info.text()
     page._table.selectRow(0)
     detail = page._details.toPlainText()
@@ -497,45 +487,16 @@ def test_discover_opens_reconnaissance_prefilled_but_unauthorised(station):
     assert r._target_edit.text() == "192.168.1.0/24" and r._profile_box.currentData() == "discovery"
     assert not r._auth_box.isChecked() and not r._scan_btn.isEnabled() 
 
-
 def test_themes_apply_and_about_shows_the_safe_use_statement(station, qapp, monkeypatch):
-    station.set_theme("dark")
-    assert "#B65D50" in qapp.styleSheet() and "#151513" in qapp.styleSheet()
-    station.set_theme("light")
-    assert "#19C3B1" in qapp.styleSheet()
-    station.set_theme("system")
-    assert "#19C3B1" in qapp.styleSheet() or "#B65D50" in qapp.styleSheet()
+    for name in THEMES:
+        station.set_theme(name)
+        assert "#B65D50" in qapp.styleSheet()
     shown = []
     monkeypatch.setattr(QMessageBox, "information", lambda *a, **k: shown.append(a[2]))
     station._about()
     assert "authorised" in shown[0] and "indicators" in shown[0]
     with pytest.raises(ValueError):
         apply_theme(QApplication.instance(), "neon")
-
-
-def test_map_sidebar_badge_tracks_unacknowledged_discoveries(station):
-    page = station.map_page
-    page._chips["New"].set_value("7")
-    page.hide()
-
-    page.record_discovery_notifications(["192.168.1.50"])
-    station._update_badges()
-    assert station._nav.badge(MAP) == 1
-
-    station.show_page(ASSETS)
-    station.show_page(MAP)
-    assert station._nav.badge(MAP) == 0
-    page._chips["New"].set_value("7")
-    assert page._chips["New"].text == "7"
-
-    page.hide()
-    page.record_discovery_notifications(["192.168.1.50"])
-    station._update_badges()
-    assert station._nav.badge(MAP) == 0
-
-    page.record_discovery_notifications(["192.168.1.51"])
-    station._update_badges()
-    assert station._nav.badge(MAP) == 1
     apply_theme(QApplication.instance(), "dark")
 
 
@@ -567,7 +528,7 @@ def test_alert_severity_is_colour_coded_and_every_page_has_a_header(qapp, conn, 
     assert wait_for(lambda: page._table.rowCount() == 3)
     from shadowcr3_na.gui.widgets import PillDelegate
 
-    assert isinstance(page._table.itemDelegateForColumn(0), PillDelegate)  
+    assert isinstance(page._table.itemDelegateForColumn(0), PillDelegate) 
     assert isinstance(page._table.itemDelegateForColumn(6), PillDelegate)
     for widget in (page, AssetsPage(conn), track(PacketsPage(conn)), InvestigationsPage(conn)):
         headings = [lbl.text() for lbl in widget.findChildren(QLabel) if lbl.objectName() == "h2"]

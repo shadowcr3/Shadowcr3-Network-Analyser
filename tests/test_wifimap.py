@@ -64,7 +64,7 @@ def test_presence_newness_and_private_macs():
     m = build()
     by = {n.id: n for n in m.nodes}
     assert by["192.168.1.20"].present and by["192.168.1.20"].private_mac  
-    assert by["192.168.1.30"].present and by["192.168.1.30"].is_new        
+    assert by["192.168.1.30"].present and by["192.168.1.30"].is_new       
     assert by["192.168.1.1"].present and by["192.168.1.23"].present
     assert (m.online, m.known, m.new) == (4, 4, 1)
     stale = build(present=frozenset())

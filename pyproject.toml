@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "shadowcr3-na"
-version = "0.1.0"
+version = "1.3.0"
 description = "Network discovery and analysis for networks you own or are authorised to assess"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -37,6 +37,7 @@ select = ["E", "F", "ISC"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["E501"]
+"src/shadowcr3_na/gui/theme.py" = ["E501"] 
 
 [tool.mypy]
 mypy_path = "src"

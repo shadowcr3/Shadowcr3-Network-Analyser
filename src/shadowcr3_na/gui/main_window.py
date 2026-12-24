@@ -489,5 +489,5 @@ class MainWindow(QMainWindow):
         """Stop any running scan cleanly. Safe to call more than once."""
         if self._thread is not None:
             self._thread.cancel()
-            self._thread.wait(10000)  # never destroy a running QThread
+            self._thread.wait(10000) 
             self._finish_job("scan_cancelled", reason="window_closed")

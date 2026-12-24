@@ -27,7 +27,7 @@ def draw_icon(kind: str, color: str, size: int = 22) -> QIcon:
     p.setPen(pen)
     p.setBrush(Qt.BrushStyle.NoBrush)
     c = s / 2
-    if kind == "map":  
+    if kind == "map": 
         hub, nodes = QPointF(c, c), [QPointF(s * .2, s * .24), QPointF(s * .82, s * .3),
                                       QPointF(s * .5, s * .86)]
         for n in nodes:
@@ -44,7 +44,7 @@ def draw_icon(kind: str, color: str, size: int = 22) -> QIcon:
         p.drawLine(QPointF(s * .14, s * .4), QPointF(s * .86, s * .4))
         p.drawLine(QPointF(s * .28, s * .56), QPointF(s * .7, s * .56))
         p.drawLine(QPointF(s * .28, s * .68), QPointF(s * .55, s * .68))
-    elif kind == "alerts":  
+    elif kind == "alerts": 
         path = QPainterPath()
         path.moveTo(c, s * .14)
         path.lineTo(s * .88, s * .8)
@@ -53,14 +53,14 @@ def draw_icon(kind: str, color: str, size: int = 22) -> QIcon:
         p.drawPath(path)
         p.drawLine(QPointF(c, s * .4), QPointF(c, s * .6))
         p.drawPoint(QPointF(c, s * .7))
-    elif kind == "recon": 
+    elif kind == "recon":  # radar
         p.drawEllipse(QPointF(c, c), s * .38, s * .38)
         p.drawEllipse(QPointF(c, c), s * .18, s * .18)
         p.drawLine(QPointF(c, c), QPointF(s * .74, s * .26))
-    elif kind == "investigations": 
+    elif kind == "investigations":  # magnifier
         p.drawEllipse(QPointF(s * .44, s * .44), s * .26, s * .26)
         p.drawLine(QPointF(s * .63, s * .63), QPointF(s * .84, s * .84))
-    elif kind == "integrations": 
+    elif kind == "integrations":  # plug
         p.drawRoundedRect(QRectF(s * .26, s * .36, s * .48, s * .3), s * .08, s * .08)
         p.drawLine(QPointF(s * .38, s * .36), QPointF(s * .38, s * .16))
         p.drawLine(QPointF(s * .62, s * .36), QPointF(s * .62, s * .16))
@@ -78,7 +78,7 @@ def brand_icon(size: int = 64) -> QIcon:
     font.setBold(True)
     font.setPixelSize(max(int(size * .36), 6))
     p.setFont(font)
-    p.setPen(QColor(brand.NAVY))
+    p.setPen(QColor(brand.TEXT))
     p.drawText(QRectF(0, 0, size, size), int(Qt.AlignmentFlag.AlignCenter), "CR3")
     p.end()
     return QIcon(pm)

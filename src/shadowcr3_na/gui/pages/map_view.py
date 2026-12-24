@@ -2,15 +2,12 @@ from __future__ import annotations
 
 import html
 import math
-import random
 import time
 from functools import lru_cache
 
 from PySide6.QtCore import QPointF, QRect, QRectF, Qt, QTimer, Signal
 from PySide6.QtGui import (
-    QBrush,
     QColor,
-    QConicalGradient,
     QFont,
     QFontMetricsF,
     QHideEvent,
@@ -21,7 +18,6 @@ from PySide6.QtGui import (
     QPainterPathStroker,
     QPen,
     QPixmap,
-    QRadialGradient,
     QResizeEvent,
     QShowEvent,
     QWheelEvent,
@@ -39,32 +35,9 @@ from shadowcr3_na.core.wifimap import MapEdge, MapNode, WifiMap, web_layout, web
 
 W, H = 1000.0, 700.0
 CENTER = QPointF(W / 2, H / 2)
+COLORS = {"gateway": brand.NODE_ROUTER, "self": brand.SELF, "device": brand.NODE,
+          "external": brand.EXTERNAL}
 RADIUS = {"gateway": 30.0, "self": 22.0, "device": 17.0, "external": 12.0}
-
-
-def _node_color(role: str) -> str:
-    from .. import theme
-    c = theme.current()
-    if c is theme.DARK:
-        return {"gateway": "#A99A85", "self": "#9A938B", "device": "#9A938B",
-                "external": "#9A938B"}[role]
-    return {"gateway": brand.ROUTER, "self": brand.SELF, "device": brand.DEVICE,
-            "external": brand.EXTERNAL}[role]
-
-
-@lru_cache(maxsize=8)
-def _node_brushes(role: str) -> tuple[QBrush, QBrush]:
-    """Glow and orb gradients per role. They never change, so build them once."""
-    r = RADIUS[role]
-    color = QColor(_node_color(role))
-    rgb = (color.red(), color.green(), color.blue())
-    glow = QRadialGradient(0, 0, r * 2.4)
-    glow.setColorAt(0, QColor(*rgb, 120 if role == "gateway" else 78))
-    glow.setColorAt(1, QColor(*rgb, 0))
-    orb = QRadialGradient(-r * 0.3, -r * 0.35, r * 1.4)
-    orb.setColorAt(0, color.lighter(160))
-    orb.setColorAt(1, color.darker(135))
-    return QBrush(glow), QBrush(orb)
 
 
 @lru_cache(maxsize=1)
@@ -103,39 +76,34 @@ class NodeItem(QGraphicsItem):
     def paint(self, p: QPainter, _option: QStyleOptionGraphicsItem,
               _widget: QWidget | None = None) -> None:
         n, r = self.node, self.r
-        from .. import theme
-        c = theme.current()
-        color = QColor(c["accent_hover"] if (self.isSelected() or self._view.hovered == n.id) and c is theme.DARK
-                       else _node_color(n.role))
-        glow, orb = _node_brushes(n.role)
+        color = QColor(COLORS[n.role])
         pop = self._view.pop(n.id)
         if pop <= 0.0:
             return
         if pop < 1.0:
             p.scale(pop, pop)
             p.setOpacity(min(1.0, pop * 1.4) * p.opacity())
-        breathe = 1.0 + 0.05 * math.sin(time.monotonic() * 2.2) if n.role == "gateway" else 1.0
-        p.setPen(Qt.PenStyle.NoPen)
-        p.setBrush(glow)
-        p.drawEllipse(QPointF(0, 0), r * 2.4 * breathe, r * 2.4 * breathe)
-        p.setBrush(orb)
-        p.setPen(QPen(color.lighter(125), 1.4))
+        p.setBrush(color)
+        p.setPen(QPen(color.lighter(118), 1.2))
         p.drawEllipse(QPointF(0, 0), r, r)
         self._glyph(p, r)
         p.setBrush(Qt.BrushStyle.NoBrush)
         if n.is_new:
-            p.setPen(QPen(QColor(brand.NEW), 2.4, Qt.PenStyle.DashLine))
+            p.setPen(QPen(QColor(brand.SUCCESS), 2.0, Qt.PenStyle.DashLine))
             p.drawEllipse(QPointF(0, 0), r + 6, r + 6)
         if n.uncertain:
-            p.setPen(QPen(QColor(brand.UNCERTAIN), 2, Qt.PenStyle.DotLine))
+            p.setPen(QPen(QColor(brand.NODE_SUSPECT), 2, Qt.PenStyle.DotLine))
             p.drawEllipse(QPointF(0, 0), r + 10, r + 10)
-        if self.isSelected() or self._view.hovered == n.id:
-            p.setPen(QPen(QColor(c["accent_hover"] if c is theme.DARK else "#FFFFFF"), 2.2))
+        if self.isSelected():
+            p.setPen(QPen(QColor(brand.NODE_SELECTED), 2.4))
+            p.drawEllipse(QPointF(0, 0), r + 4, r + 4)
+        elif self._view.hovered == n.id:
+            p.setPen(QPen(QColor(brand.TEXT_2), 1.6))
             p.drawEllipse(QPointF(0, 0), r + 4, r + 4)
         self._label(p, r)
 
     def _glyph(self, p: QPainter, r: float) -> None:
-        white = QColor(255, 255, 255, 235)
+        white = QColor(brand.MAP_BG) 
         role = self.node.role
         if role == "gateway":  
             p.setBrush(Qt.BrushStyle.NoBrush)
@@ -168,16 +136,14 @@ class NodeItem(QGraphicsItem):
         p.setFont(bold if n.role in ("gateway", "self") else plain)
         title = n.label if len(n.label) <= 22 else n.label[:21] + "..."
         box = QRectF(-90, r + 5, 180, 16)
-        p.setPen(QColor(0, 0, 0, 150))
-        p.drawText(box.translated(0.8, 0.8), int(Qt.AlignmentFlag.AlignHCenter), title)
-        p.setPen(QColor("#EAF2FF"))
+        p.setPen(QColor(brand.TEXT))
         p.drawText(box, int(Qt.AlignmentFlag.AlignHCenter), title)
         if n.ip and n.label != n.ip and n.role != "external":
             p.setFont(small)
-            p.setPen(QColor(brand.BAND_TEXT))
+            p.setPen(QColor(brand.TEXT_2))
             p.drawText(QRectF(-90, r + 20, 180, 14), int(Qt.AlignmentFlag.AlignHCenter), n.ip)
 
-    def hoverEnterEvent(self, event: object) -> None: 
+    def hoverEnterEvent(self, event: object) -> None:  
         self._view.set_hover(self.node.id)
 
     def hoverLeaveEvent(self, event: object) -> None: 
@@ -214,8 +180,6 @@ class EdgeItem(QGraphicsItem):
 
     def paint(self, p: QPainter, _option: QStyleOptionGraphicsItem,
               _widget: QWidget | None = None) -> None:
-        from .. import theme
-        c = theme.current()
         e = self.edge
         fade = min(self._view.pop(e.a), self._view.pop(e.b))
         if fade <= 0.0:
@@ -224,17 +188,10 @@ class EdgeItem(QGraphicsItem):
         hot = self.isSelected() or self._view.hovered in (e.a, e.b)
         if e.kind == "observed":
             width = 2.0 if e.bytes is None else 1.6 + min(math.log10(e.bytes + 1), 4) * 0.6
-            if c is theme.DARK:
-                pen = QPen(QColor(c["accent_hover"] if hot else "#55514B"), width)
-            else:
-                pen = QPen(QColor(127, 178, 255, 255 if hot else 175), width)
+            pen = QPen(QColor(brand.LINK_ACTIVE if hot else brand.NODE), width)
         else:
-            if c is theme.DARK:
-                pen = QPen(QColor(c["accent_hover"] if hot else "#55514B"), 1.4 if not hot else 2.2,
-                           Qt.PenStyle.CustomDashLine)
-            else:
-                pen = QPen(QColor(25, 195, 177, 190 if hot else 92), 1.4 if not hot else 2.2,
-                           Qt.PenStyle.CustomDashLine)
+            pen = QPen(QColor(brand.NODE if hot else brand.LINK), 1.4 if not hot else 2.0,
+                       Qt.PenStyle.CustomDashLine)
             pen.setDashPattern([3.0, 5.0])
         pen.setCapStyle(Qt.PenCapStyle.RoundCap)
         p.setPen(pen)
@@ -269,9 +226,6 @@ class MapView(QGraphicsView):
         self._signature: int | None = None
         self._auto_fit = True
         self._animate = True
-        rng = random.Random(7)
-        self._stars = [(rng.uniform(-1400, 2400), rng.uniform(-1000, 1700), rng.uniform(0.6, 1.8))
-                       for _ in range(420)]
         self._timer = QTimer(self)
         self._timer.setInterval(33)
         self._flows: list[tuple[QPainterPath, float]] = []
@@ -283,6 +237,7 @@ class MapView(QGraphicsView):
         self._scene.selectionChanged.connect(self._on_selection)
 
     def show_map(self, wmap: WifiMap, signature: int, force: bool = False) -> bool:
+        """Rebuild only when the map changed. Returns True if the scene was rebuilt."""
         if not force and signature == self._signature:
             return False
         selected = next((i.node.id for i in self._scene.selectedItems() if isinstance(i, NodeItem)), None)
@@ -306,7 +261,7 @@ class MapView(QGraphicsView):
         by_distance = sorted(wmap.nodes, key=lambda n: math.dist((pos[n.id].x(), pos[n.id].y()),
                                                                  (CENTER.x(), CENTER.y())))
         for rank, n in enumerate(by_distance):
-            self._born.setdefault(n.id, now0 + rank * 0.035)  
+            self._born.setdefault(n.id, now0 + rank * 0.035) 
         for n in wmap.nodes:
             item = NodeItem(n, self)
             item.setPos(pos[n.id])
@@ -315,7 +270,7 @@ class MapView(QGraphicsView):
                 item.setSelected(True)
         self._scene.blockSignals(False)
         ids = {n.id for n in wmap.nodes}
-        if self._known: 
+        if self._known:  
             for node_id in ids - self._known:
                 self._pings[node_id] = (pos[node_id], time.monotonic())
         self._known |= ids
@@ -363,7 +318,6 @@ class MapView(QGraphicsView):
         self._animate = on
         self.viewport().update()
 
-
     def fit(self) -> None:
         self._auto_fit = True
         self.fitInView(self._bounds, Qt.AspectRatioMode.KeepAspectRatio)
@@ -391,12 +345,12 @@ class MapView(QGraphicsView):
     def mouseDoubleClickEvent(self, event: QMouseEvent) -> None:  
         self.fit()
 
-    def resizeEvent(self, event: QResizeEvent) -> None: 
+    def resizeEvent(self, event: QResizeEvent) -> None:  
         super().resizeEvent(event)
         if self._auto_fit:
             self.fit()
 
-    def showEvent(self, event: QShowEvent) -> None:  
+    def showEvent(self, event: QShowEvent) -> None: 
         super().showEvent(event)
         if self._animate:
             self._timer.start()
@@ -415,24 +369,14 @@ class MapView(QGraphicsView):
                 return
         self.selection_cleared.emit()
 
-
-    def drawBackground(self, painter: QPainter, rect: QRectF | QRect) -> None:  
-        from .. import theme
-        c = theme.current()
+    def drawBackground(self, painter: QPainter, rect: QRectF | QRect) -> None: 
+        painter.fillRect(rect, QColor(brand.MAP_BG))
         rx_max = max(r[0] for r in self._rings)
-        bg = QRadialGradient(CENTER, rx_max * 2.2)
-        if c is theme.DARK:
-            bg.setColorAt(0.0, QColor("#1B1B19"))
-            bg.setColorAt(0.5, QColor("#151513"))
-            bg.setColorAt(1.0, QColor("#111110"))
-        else:
-            bg.setColorAt(0.0, QColor("#1A2A4A"))
-            bg.setColorAt(0.5, QColor("#0F1830"))
-            bg.setColorAt(1.0, QColor("#090E1C"))
-        painter.fillRect(rect, QBrush(bg))
+        ry_max = max(r[1] for r in self._rings)
         painter.setBrush(Qt.BrushStyle.NoBrush)
-        for k, (rx, ry) in enumerate(self._rings):
-            pen = QPen(QColor(25, 195, 177, 40 if k < 3 else 24), 1.2, Qt.PenStyle.CustomDashLine)
+        link = QColor(brand.LINK)
+        for rx, ry in self._rings:
+            pen = QPen(QColor(link.red(), link.green(), link.blue(), 90), 1.0, Qt.PenStyle.CustomDashLine)
             pen.setDashPattern([2.0, 7.0])
             painter.setPen(pen)
             painter.drawEllipse(CENTER, rx, ry)
@@ -440,41 +384,24 @@ class MapView(QGraphicsView):
         for deg in range(0, 360, 6):  
             a = math.radians(deg)
             long = deg % 30 == 0
-            inner = 1.025 + (0.0 if long else 0.012)
+            inner = 1.025
             outer = inner + (0.035 if long else 0.014)
-            painter.setPen(QPen(QColor(25, 195, 177, 70 if long else 34), 1.2 if long else 1))
+            painter.setPen(QPen(QColor(link.red(), link.green(), link.blue(), 150 if long else 80), 1))
             painter.drawLine(
                 QPointF(CENTER.x() + rx_out * inner * math.cos(a), CENTER.y() + ry_out * inner * math.sin(a)),
                 QPointF(CENTER.x() + rx_out * outer * math.cos(a), CENTER.y() + ry_out * outer * math.sin(a)))
-        ry_max = max(r[1] for r in self._rings)
-        painter.setPen(QPen(QColor(25, 195, 177, 18), 1))
+        painter.setPen(QPen(QColor(link.red(), link.green(), link.blue(), 40), 1))
         painter.drawLine(QPointF(CENTER.x() - rx_max, CENTER.y()), QPointF(CENTER.x() + rx_max, CENTER.y()))
         painter.drawLine(QPointF(CENTER.x(), CENTER.y() - ry_max), QPointF(CENTER.x(), CENTER.y() + ry_max))
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(QColor(160, 190, 255, 55))
-        for x, y, size in self._stars:
-            painter.drawEllipse(QPointF(x, y), size, size)
 
-    def drawForeground(self, painter: QPainter, rect: QRectF | QRect) -> None:  
+    def drawForeground(self, painter: QPainter, rect: QRectF | QRect) -> None:  # noqa: N802
         if self._animate:
             t = time.monotonic()
-            rx, ry = self._rings[-1]
-            painter.setBrush(Qt.BrushStyle.NoBrush)
-            for k in range(2):
-                phase = (t / 3.2 + k * 0.5) % 1.0
-                painter.setPen(QPen(QColor(25, 195, 177, int(80 * (1 - phase))), 2))
-                painter.drawEllipse(CENTER, 40 + (rx - 40) * phase, 30 + (ry - 30) * phase)
-            sweep = QConicalGradient(CENTER, -((t * 34) % 360))
-            sweep.setColorAt(0.0, QColor(25, 195, 177, 46))
-            sweep.setColorAt(0.10, QColor(25, 195, 177, 0))
-            sweep.setColorAt(1.0, QColor(25, 195, 177, 0))
             painter.setPen(Qt.PenStyle.NoPen)
-            painter.setBrush(QBrush(sweep))
-            painter.drawEllipse(CENTER, rx, ry)
             for path, offset in self._flows: 
                 for lag, alpha in ((0.0, 235), (0.025, 120), (0.05, 55)):
                     dot = path.pointAtPercent((t * 0.18 + offset - lag) % 1.0)
-                    painter.setBrush(QColor(191, 216, 255, alpha))
+                    painter.setBrush(QColor(232, 176, 166, alpha))
                     painter.drawEllipse(dot, 2.6 - lag * 14, 2.6 - lag * 14)
             for node_id, (centre, born) in list(self._pings.items()):
                 age = t - born
@@ -483,7 +410,7 @@ class MapView(QGraphicsView):
                     continue
                 grow = age / 1.8
                 painter.setBrush(Qt.BrushStyle.NoBrush)
-                painter.setPen(QPen(QColor(61, 220, 151, int(210 * (1 - grow))), 2.4))
+                painter.setPen(QPen(QColor(201, 130, 118, int(220 * (1 - grow))), 2.0))
                 painter.drawEllipse(centre, 16 + 74 * grow, 16 + 74 * grow)
         painter.save()
         painter.resetTransform()
@@ -506,39 +433,33 @@ class MapView(QGraphicsView):
         return self._legend_pm
 
     def _legend(self, painter: QPainter) -> None:
-        from .. import theme
-        c = theme.current()
         font = QFont()
         font.setPointSizeF(8.0)
         painter.setFont(font)
-        if c is theme.DARK:
-            rows = [("#A99A85", "Router"), ("#9A938B", "This computer"), ("#9A938B", "Device"),
-                    ("#9A938B", "Internet")]
-        else:
-            rows = [(brand.ROUTER, "Router"), (brand.SELF, "This computer"), (brand.DEVICE, "Device"),
-                    (brand.EXTERNAL, "Internet")]
+        rows = [(brand.NODE_ROUTER, "Router"), (brand.SELF, "This computer"), (brand.NODE, "Device"),
+                (brand.EXTERNAL, "Internet")]
         metrics = QFontMetricsF(font)
         x0, y0 = 10.0, 10.0
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(QColor(9, 14, 28, 175))
-        painter.drawRoundedRect(QRectF(x0 - 8, y0 - 8, 168, 16 * (len(rows) + 3) + 14), 10, 10)
-        for i, (color, text) in enumerate(rows):
+        painter.setPen(QPen(QColor(brand.LINE), 1))
+        painter.setBrush(QColor(brand.CARD))
+        painter.drawRoundedRect(QRectF(x0 - 8, y0 - 8, 168, 16 * (len(rows) + 3) + 14), 8, 8)
+        for i, (hex_, text) in enumerate(rows):
             y = y0 + i * 16
-            painter.setBrush(QColor(color))
-            painter.drawEllipse(QPointF(x0 + 5, y + 7), 4.5, 4.5)
-            painter.setPen(QColor("#CBD6EA"))
-            painter.drawText(QPointF(x0 + 17, y + 7 + metrics.ascent() / 2 - 1), text)
             painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(QColor(hex_))
+            painter.drawEllipse(QPointF(x0 + 5, y + 7), 4.5, 4.5)
+            painter.setPen(QColor(brand.TEXT_2))
+            painter.drawText(QPointF(x0 + 17, y + 7 + metrics.ascent() / 2 - 1), text)
         y = y0 + len(rows) * 16
-        pen = QPen(QColor(25, 195, 177, 200), 1.4, Qt.PenStyle.CustomDashLine)
+        pen = QPen(QColor(brand.LINK), 1.6, Qt.PenStyle.CustomDashLine)
         pen.setDashPattern([3.0, 4.0])
         painter.setPen(pen)
         painter.drawLine(QPointF(x0, y + 7), QPointF(x0 + 11, y + 7))
-        painter.setPen(QColor("#CBD6EA"))
+        painter.setPen(QColor(brand.TEXT_2))
         painter.drawText(QPointF(x0 + 17, y + 11), "inferred link")
-        painter.setPen(QPen(QColor(127, 178, 255), 2))
+        painter.setPen(QPen(QColor(brand.NODE), 2))
         painter.drawLine(QPointF(x0, y + 23), QPointF(x0 + 11, y + 23))
-        painter.setPen(QColor("#CBD6EA"))
+        painter.setPen(QColor(brand.TEXT_2))
         painter.drawText(QPointF(x0 + 17, y + 27), "observed conversation")
-        painter.setPen(QColor(147, 161, 188))
+        painter.setPen(QColor(brand.MUTED))
         painter.drawText(QPointF(x0, y + 43), "faded = not seen recently")

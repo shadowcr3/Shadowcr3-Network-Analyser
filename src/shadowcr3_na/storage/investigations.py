@@ -80,7 +80,7 @@ def update_investigation(conn: sqlite3.Connection, inv_id: int, *, status: str |
                          notes: str | None = None) -> bool:
     if status is not None and status not in STATUSES:
         raise ValueError(f"status must be one of {STATUSES}")
-    sets, args = ["updated_at = ?"], [_now()]  
+    sets, args = ["updated_at = ?"], [_now()] 
     if status is not None:
         sets.append("status = ?")
         args.append(status)

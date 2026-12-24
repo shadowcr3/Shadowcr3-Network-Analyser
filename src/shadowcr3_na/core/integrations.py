@@ -10,7 +10,7 @@ from .importers.tshark import find_tshark, find_wireshark, tshark_version
 class IntegrationInfo:
     key: str
     name: str
-    mode: str  
+    mode: str 
     generates_traffic: bool
     privileges: str
     available: bool

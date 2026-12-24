@@ -1,3 +1,9 @@
+"""The connection web: your router at the centre, devices around it, with links labelled by evidence.
+
+Links to the router are INFERRED (a device seen on the same network segment); conversations
+between devices are OBSERVED (from imported logs and captures). The map is always a partial
+view and says so.
+"""
 from __future__ import annotations
 
 import ipaddress
@@ -110,7 +116,7 @@ def build_wifi_map(
         nodes[gateway_id] = make(network.gateway, "gateway", label=(
             by_ip[network.gateway].hostname if network.gateway in by_ip
             and by_ip[network.gateway].hostname else "Router"))
-        if network.gateway not in by_ip:  # we are connected through it, so it is there
+        if network.gateway not in by_ip:
             nodes[gateway_id] = MapNode(**{**_asdict(nodes[gateway_id]), "present": True})
     else:
         nodes[ROUTER_ID] = MapNode(ROUTER_ID, "Router (not detected)", "gateway", None, None, None,
@@ -157,7 +163,7 @@ def build_wifi_map(
 
 
 def _asdict(node: MapNode) -> dict:
-    return {f: getattr(node, f) for f in MapNode.__slots__}  
+    return {f: getattr(node, f) for f in MapNode.__slots__} 
 
 
 _RING_CAPACITY = (8, 16, 24, 32, 42, 50)
@@ -220,4 +226,4 @@ def web_layout(wmap: WifiMap, width: float = 1000.0, height: float = 700.0
 
 
 def map_signature(wmap: WifiMap) -> int:
-    return hash((wmap.network, wmap.nodes, wmap.edges))
+   return hash((wmap.network, wmap.nodes, wmap.edges))

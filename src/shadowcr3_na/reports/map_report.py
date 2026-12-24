@@ -8,6 +8,7 @@ from reportlab.lib.colors import HexColor
 from reportlab.lib.units import mm
 from reportlab.platypus import Flowable, KeepTogether, Spacer
 
+from shadowcr3_na import branding as b
 from shadowcr3_na.core.export import ReportInfo
 from shadowcr3_na.core.textutil import clean_text
 from shadowcr3_na.core.wifimap import WifiMap, web_layout, web_rings
@@ -24,9 +25,7 @@ from .pdf import (
     write_pdf_atomic,
 )
 
-from . import brand
-
-ROLE_COLOR = {"gateway": "#A99A85", "self": "#9A938B", "device": "#9A938B", "external": "#85817C"}
+ROLE_COLOR = {"gateway": b.NODE_ROUTER, "self": b.SELF, "device": b.NODE, "external": b.EXTERNAL}
 ROLE_R = {"gateway": 11.0, "self": 8.0, "device": 6.5, "external": 5.0}
 
 
@@ -37,7 +36,8 @@ def _label(text: str, limit: int = 16) -> str:
 
 def diagram(wmap: WifiMap, width: float = CONTENT_W, height: float = 118 * mm) -> Drawing:
     d = Drawing(width, height)
-    d.add(Rect(0, 0, width, height, rx=6, ry=6, fillColor=brand.SECTION, strokeColor=None))
+    d.add(Rect(0, 0, width, height, rx=6, ry=6, fillColor=HexColor(b.MAP_BG), strokeColor=HexColor(b.LINE),
+               strokeWidth=0.6))
     raw = web_layout(wmap)
     xs, ys = [p[0] for p in raw.values()], [p[1] for p in raw.values()]
     left, right, top, bottom = min(xs) - 70, max(xs) + 70, min(ys) - 60, max(ys) + 70
@@ -47,43 +47,41 @@ def diagram(wmap: WifiMap, width: float = CONTENT_W, height: float = 118 * mm) -
     pos = {k: (ox + x * scale, height - (oy + (y - top) * scale)) for k, (x, y) in raw.items()}
     cx, cy = ox + 500 * scale, height - (oy + (350 - top) * scale)
     for rx, ry in web_rings(wmap):
-        d.add(Ellipse(cx, cy, rx * scale, ry * scale, fillColor=None, strokeColor=brand.CONNECTION,
+        d.add(Ellipse(cx, cy, rx * scale, ry * scale, fillColor=None, strokeColor=HexColor(b.LINK),
                       strokeWidth=0.4, strokeOpacity=0.2, strokeDashArray=[1.5, 3]))
     for e in wmap.edges:
         if e.a in pos and e.b in pos:
             (x1, y1), (x2, y2) = pos[e.a], pos[e.b]
             if e.kind == "observed":
-                d.add(Line(x1, y1, x2, y2, strokeColor=brand.ACTIVE_CONNECTION, strokeWidth=1.1,
+                d.add(Line(x1, y1, x2, y2, strokeColor=HexColor(b.NODE), strokeWidth=1.1,
                            strokeOpacity=0.85))
             else:
-                d.add(Line(x1, y1, x2, y2, strokeColor=brand.CONNECTION, strokeWidth=0.7,
+                d.add(Line(x1, y1, x2, y2, strokeColor=HexColor(b.LINK), strokeWidth=0.7,
                            strokeOpacity=0.6, strokeDashArray=[2, 3]))
     for n in wmap.nodes:
         x, y = pos[n.id]
         r = ROLE_R[n.role]
         op = 1.0 if n.present else 0.4
-        d.add(Circle(x, y, r * 2.1, fillColor=HexColor(ROLE_COLOR[n.role]), strokeColor=None,
-                     fillOpacity=0.13 * op))
-        d.add(Circle(x, y, r, fillColor=HexColor(ROLE_COLOR[n.role]), strokeColor=brand.PRIMARY,
+        d.add(Circle(x, y, r, fillColor=HexColor(ROLE_COLOR[n.role]), strokeColor=HexColor(b.MAP_BG),
                      strokeWidth=0.5, fillOpacity=op, strokeOpacity=op))
         if n.is_new:
-            d.add(Circle(x, y, r + 2.2, fillColor=None, strokeColor=brand.SUSPICIOUS, strokeWidth=0.7,
+            d.add(Circle(x, y, r + 2.2, fillColor=None, strokeColor=HexColor(b.SUCCESS), strokeWidth=0.7,
                          strokeDashArray=[1.5, 1.5]))
         d.add(String(x, y - r - 9, _label(n.label), fontName="Helvetica-Bold" if n.role in
                      ("gateway", "self") else "Helvetica", fontSize=7, textAnchor="middle",
-                     fillColor=brand.PRIMARY, fillOpacity=max(op, 0.6)))
-    legend = [(ROLE_COLOR["gateway"], "Router"), (ROLE_COLOR["self"], "This computer"),
-              (ROLE_COLOR["device"], "Device"), (ROLE_COLOR["external"], "Internet")]
+                     fillColor=HexColor(b.TEXT), fillOpacity=max(op, 0.6)))
+    legend = [(b.NODE_ROUTER, "Router"), (b.SELF, "This computer"), (b.NODE, "Device"),
+              (b.EXTERNAL, "Internet")]
     for i, (color, text) in enumerate(legend):
         y = 12 + (len(legend) - i) * 9
         d.add(Circle(12, y + 2.5, 2.6, fillColor=HexColor(color), strokeColor=None))
-        d.add(String(19, y, text, fontName="Helvetica", fontSize=6, fillColor=brand.SECONDARY))
-    d.add(Line(8, 15, 16, 15, strokeColor=brand.ACTIVE_CONNECTION, strokeWidth=1.1))
+        d.add(String(19, y, text, fontName="Helvetica", fontSize=6, fillColor=HexColor(b.TEXT_2)))
+    d.add(Line(8, 15, 16, 15, strokeColor=HexColor(b.NODE), strokeWidth=1.1))
     d.add(String(19, 13, "observed conversation", fontName="Helvetica", fontSize=6,
-                 fillColor=brand.SECONDARY))
-    d.add(Line(8, 6, 16, 6, strokeColor=brand.CONNECTION, strokeWidth=0.6, strokeDashArray=[2, 2]))
+                 fillColor=HexColor(b.TEXT_2)))
+    d.add(Line(8, 6, 16, 6, strokeColor=HexColor(b.ACCENT), strokeWidth=0.6, strokeDashArray=[2, 2]))
     d.add(String(19, 4, "inferred link (same network segment)", fontName="Helvetica", fontSize=6,
-                 fillColor=brand.SECONDARY))
+                 fillColor=HexColor(b.TEXT_2)))
     return d
 
 

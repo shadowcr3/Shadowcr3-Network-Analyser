@@ -244,6 +244,7 @@ def _cmd_history(args: argparse.Namespace, conn: sqlite3.Connection, _g: ScanGua
 
 
 def _cmd_map(args: argparse.Namespace, conn: sqlite3.Connection, _g: ScanGuard | None) -> int:
+    """Read the OS ARP table (passive; nothing is sent), update the inventory and show the web."""
     from datetime import datetime, timezone
 
     net = detect_local_network()

@@ -8,9 +8,11 @@ src/shadowcr3_na/
   storage/     SQLite: db (migrations), repository (scans), inventory (assets, connections, alerts,
                imports), investigations, audit (append-only log)
   reports/     branded PDF reports (ReportLab): scan, investigation, network map
-  gui/         PySide6: workstation (branded shell, lazy pages), pages/ (network_map + map_view,
-               assets, packets, alerts, investigations, integrations), main_window (reconnaissance),
-               icons, theme (one brand stylesheet), tasks, common
+  gui/         PySide6: workstation (shell, navigation, palette), widgets (custom-painted kit),
+               overlays (transitions, toasts, palette, intro), pages/ (network_map + map_view, assets,
+               packets, alerts, investigations, integrations), main_window (reconnaissance), icons,
+               theme (stylesheet + colours for painted widgets), tasks, common
+  demo.py      synthetic network for demo mode
   cli.py, branding.py, paths.py, logging_setup.py
 ```
 
@@ -27,3 +29,15 @@ Rules that keep it safe, testable and fast:
 - Pages are built on first visit; ReportLab and psutil load only when needed (tested).
 - Animation and refresh timers run only while a view is visible.
 - Schema changes are versioned migrations in one transaction with an automatic backup.
+
+## The interface layer
+
+- `gui/widgets.py` draws every control itself from `theme.current()` and the tokens in `branding.py`, so one
+  colour change restyles buttons, switches, tiles, the nav rail and table pills (see THEME.md). Animations are short
+  `QVariantAnimation`s that only run while a control changes state; decoration is cached to pixmaps.
+- `gui/overlays.py` holds the page dissolve (a snapshot veil), toast manager, command palette (`rank()` is
+  a pure function) and intro. `overlays.MOTION = False` turns the transitions off.
+- Navigation: pages emit `navigate(str)` and `message(title, body, action, target)`; the `Workstation`
+  resolves targets in one place (`goto`) so every tool can link to every other without knowing about it.
+- The map canvas caches gradients, fonts and the legend, rebuilds only when the map signature changes, and
+  its timer runs only while visible.

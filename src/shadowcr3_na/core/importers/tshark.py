@@ -32,8 +32,8 @@ from .common import (
 MAX_PACKETS = 100_000
 MAX_CAPTURE_BYTES = 512 * 1024 * 1024
 _MAGIC = {
-    b"\xa1\xb2\xc3\xd4", b"\xd4\xc3\xb2\xa1", b"\xa1\xb2\x3c\x4d", b"\x4d\x3c\xb2\xa1",  
-    b"\x0a\x0d\x0d\x0a",  
+    b"\xa1\xb2\xc3\xd4", b"\xd4\xc3\xb2\xa1", b"\xa1\xb2\x3c\x4d", b"\x4d\x3c\xb2\xa1", 
+    b"\x0a\x0d\x0d\x0a", 
 }
 _FIELDS = (
     "frame.number", "frame.time_epoch", "ip.src", "ipv6.src", "ip.dst", "ipv6.dst",
@@ -78,7 +78,6 @@ def tshark_version(path: str) -> str | None:
 
 
 def validate_capture(path: str | os.PathLike[str]) -> tuple[int, str]:
-    """Check type by magic bytes (not extension) and size; return (size, sha256)."""
     size = check_regular_file(path, MAX_CAPTURE_BYTES)
     with open(path, "rb") as f:
         magic = f.read(4)

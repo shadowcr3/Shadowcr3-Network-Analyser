@@ -8,6 +8,7 @@ import pytest
 from shadowcr3_na.core.policy import ScanGuard
 
 FIXTURES = Path(__file__).parent / "fixtures"
+
 FAKE_NMAP = '''\
 import os
 import sys
@@ -84,7 +85,7 @@ def _shutdown_tracked_pages():
 
 @pytest.fixture
 def guard():
-    return ScanGuard() 
+    return ScanGuard()  
 
 
 @pytest.fixture

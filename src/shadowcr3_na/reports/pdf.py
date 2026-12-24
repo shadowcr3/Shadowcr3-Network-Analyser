@@ -41,7 +41,7 @@ def txt(value: object, limit: int = 2000) -> str:
 
 def _style(name: str, **kw: Any) -> ParagraphStyle:
     base: dict[str, Any] = dict(fontName="Helvetica", fontSize=9.5, leading=13,
-                                textColor=brand.PRIMARY)
+                                textColor=brand.INK)
     base.update(kw)
     return ParagraphStyle(name, **base)
 
@@ -49,10 +49,10 @@ def _style(name: str, **kw: Any) -> ParagraphStyle:
 STYLES = {
     "title": _style("title", fontName="Helvetica-Bold", fontSize=24, leading=28),
     "subtitle": _style("subtitle", fontName="Helvetica-Bold", fontSize=12.5, leading=16,
-                       textColor=brand.ACCENT_HOVER),
-    "meta": _style("meta", fontSize=8.5, leading=12, textColor=brand.SECONDARY),
+                       textColor=brand.ACCENT_DARK),
+    "meta": _style("meta", fontSize=8.5, leading=12, textColor=brand.SLATE),
     "body": _style("body"),
-    "small": _style("small", fontSize=8, leading=11, textColor=brand.SECONDARY),
+    "small": _style("small", fontSize=8, leading=11, textColor=brand.SLATE),
     "label": _style("label", fontName="Helvetica-Bold", fontSize=6.8, leading=9,
                     textColor=brand.MUTED),
     "value": _style("value", fontName="Helvetica-Bold", fontSize=10.5, leading=13),
@@ -85,7 +85,7 @@ class SectionHeading(Flowable):
         c = self.canv
         c.setFillColor(brand.ACCENT)
         c.rect(0, 1.2 * mm, 1.5 * mm, 6 * mm, stroke=0, fill=1)
-        c.setFillColor(brand.PRIMARY)
+        c.setFillColor(brand.INK)
         c.setFont("Helvetica-Bold", 12.5)
         c.drawString(4 * mm, 2.6 * mm, self.text)
         c.setStrokeColor(brand.BORDER)
@@ -113,7 +113,7 @@ class Badge(Flowable):
         width = c.stringWidth(self.text, "Helvetica-Bold", 7.4) + 12
         c.setFillColor(self.color)
         c.roundRect(0, 0, width, self.height, 2.4, stroke=0, fill=1)
-        c.setFillColor(brand.PAGE)
+        c.setFillColor(brand.WHITE)
         c.setFont("Helvetica-Bold", 7.4)
         c.drawString(6, 1.6 * mm, self.text)
 
@@ -131,9 +131,9 @@ def facts(rows: Sequence[tuple[str, object]], columns: int = 3) -> Table:
         table_rows.append([[c[0], Spacer(1, 1.2), c[1]] if c else "" for c in padded])
     table = Table(table_rows, colWidths=[width] * columns)
     table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, -1), brand.SECTION),
+        ("BACKGROUND", (0, 0), (-1, -1), brand.LIGHT),
         ("LINEBEFORE", (0, 0), (-1, -1), 2, brand.ACCENT),
-        ("LINEABOVE", (0, 1), (-1, -1), 3, brand.PAGE),
+        ("LINEABOVE", (0, 1), (-1, -1), 3, brand.WHITE),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("TOPPADDING", (0, 0), (-1, -1), 6), ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
         ("LEFTPADDING", (0, 0), (-1, -1), 9), ("RIGHTPADDING", (0, 0), (-1, -1), 6),
@@ -147,7 +147,7 @@ def data_table(headers: Sequence[str], rows: Sequence[Sequence[object]],
     body += [[c if isinstance(c, Flowable) else para(c, "cell", 400) for c in row] for row in rows]
     table = Table(body, colWidths=[w * mm for w in widths_mm], repeatRows=1)
     style = [
-        ("BACKGROUND", (0, 0), (-1, 0), brand.RAISED),
+        ("BACKGROUND", (0, 0), (-1, 0), brand.NAVY),
         ("LINEBELOW", (0, 0), (-1, 0), 1.2, brand.ACCENT),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("TOPPADDING", (0, 0), (-1, -1), 4), ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
@@ -155,7 +155,7 @@ def data_table(headers: Sequence[str], rows: Sequence[Sequence[object]],
         ("LINEBELOW", (0, 1), (-1, -1), 0.4, brand.BORDER),
     ]
     for r in range(2, len(body), 2):
-        style.append(("BACKGROUND", (0, r), (-1, r), brand.RAISED))
+        style.append(("BACKGROUND", (0, r), (-1, r), brand.LIGHT))
     table.setStyle(TableStyle(style))
     return table
 
@@ -163,7 +163,7 @@ def data_table(headers: Sequence[str], rows: Sequence[Sequence[object]],
 def code_box(value: object) -> Table:
     box = Table([[Paragraph(txt(value, 1500), STYLES["code"])]], colWidths=[CONTENT_W])
     box.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, -1), brand.SECTION),
+        ("BACKGROUND", (0, 0), (-1, -1), brand.LIGHT),
         ("BOX", (0, 0), (-1, -1), 0.5, brand.BORDER),
         ("LINEBEFORE", (0, 0), (0, -1), 2, brand.ACCENT),
         ("LEFTPADDING", (0, 0), (-1, -1), 8), ("TOPPADDING", (0, 0), (-1, -1), 5),
@@ -182,7 +182,7 @@ def _wordmark(c: rl_canvas.Canvas, x: float, y: float, size: float) -> None:
     text = c.beginText(x, y)
     text.setFont("Helvetica-Bold", size)
     text.setCharSpace(size * 0.09)
-    text.setFillColor(brand.PRIMARY)
+    text.setFillColor(brand.WHITE)
     text.textOut(brand.NAME)
     text.setFillColor(brand.ACCENT)
     text.textOut(brand.NAME_ACCENT)
@@ -193,7 +193,7 @@ def _wordmark(c: rl_canvas.Canvas, x: float, y: float, size: float) -> None:
 def _mark(c: rl_canvas.Canvas, x: float, y: float, size: float) -> None:
     c.setFillColor(brand.ACCENT)
     c.roundRect(x, y, size, size, size * 0.22, stroke=0, fill=1)
-    c.setFillColor(brand.PAGE)
+    c.setFillColor(brand.NAVY)
     c.setFont("Helvetica-Bold", size * 0.36)
     c.drawCentredString(x + size / 2, y + size * 0.33, "CR3")
 
@@ -204,7 +204,7 @@ def make_canvas(kind: str, short_title: str) -> type[rl_canvas.Canvas]:
             super().__init__(*args, **kwargs)
             self._pages: list[dict[str, Any]] = []
 
-        def showPage(self) -> None: 
+        def showPage(self) -> None:  
             self._pages.append(dict(self.__dict__))
             self._startPage()
 
@@ -220,7 +220,7 @@ def make_canvas(kind: str, short_title: str) -> type[rl_canvas.Canvas]:
             first = self._pageNumber == 1
             self.saveState()
             band = 30 * mm if first else 12 * mm
-            self.setFillColor(brand.RAISED)
+            self.setFillColor(brand.NAVY)
             self.rect(0, PAGE_H - band, PAGE_W, band, stroke=0, fill=1)
             self.setFillColor(brand.ACCENT)
             self.rect(0, PAGE_H - band - 1.2 * mm, PAGE_W, 1.2 * mm, stroke=0, fill=1)
@@ -242,7 +242,7 @@ def make_canvas(kind: str, short_title: str) -> type[rl_canvas.Canvas]:
             self.setStrokeColor(brand.BORDER)
             self.setLineWidth(0.5)
             self.line(MARGIN_X, 14 * mm, PAGE_W - MARGIN_X, 14 * mm)
-            self.setFillColor(brand.MUTED)
+            self.setFillColor(brand.SLATE)
             self.setFont("Helvetica", 7.5)
             self.drawString(MARGIN_X, 9.5 * mm, f"{brand.PRODUCT_TITLE} v{__version__}")
             self.drawCentredString(PAGE_W / 2, 9.5 * mm, "Confidential: contains network details")
@@ -260,19 +260,12 @@ def build_pdf(path: Path, story: list[Flowable], *, kind: str, short_title: str,
         subject=clean_text(subject, 200), creator=f"{brand.PRODUCT_TITLE} {__version__}")
     frame = Frame(MARGIN_X, MARGIN_BOTTOM, CONTENT_W, PAGE_H - MARGIN_TOP - MARGIN_BOTTOM,
                   leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0, id="body")
-    def page_background(c: rl_canvas.Canvas, _doc: BaseDocTemplate) -> None:
-        c.saveState()
-        c.setFillColor(brand.PAGE)
-        c.rect(0, 0, PAGE_W, PAGE_H, stroke=0, fill=1)
-        c.restoreState()
-
-    doc.addPageTemplates([PageTemplate(id="main", frames=[frame], onPage=page_background)])
+    doc.addPageTemplates([PageTemplate(id="main", frames=[frame])])
     doc.build(story, canvasmaker=make_canvas(kind, short_title))
 
 
 def write_pdf_atomic(path: str | os.PathLike[str],
                      build: Callable[[Path], None]) -> ReportInfo:
-    """Build into a temp file, then rename, so a crash never leaves a half-written report."""
     import hashlib
 
     target = Path(path)

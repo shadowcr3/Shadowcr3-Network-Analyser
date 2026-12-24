@@ -22,6 +22,8 @@ def track(page):
 
 
 def shutdown_tracked() -> None:
+    if not TRACKED:
+        return
     from shadowcr3_na.gui.tasks import TaskRunner
 
     for page in TRACKED:

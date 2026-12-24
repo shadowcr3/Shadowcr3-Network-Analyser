@@ -42,7 +42,7 @@ def check_environment(nmap_path: str | None = None) -> Environment:
         version = nmap_version(path)
         parsed = parse_version(version)
         if parsed is None:
-            supported = True  
+            supported = True 
             problems.append("Could not determine the Nmap version.")
         elif parsed < MIN_NMAP:
             problems.append(

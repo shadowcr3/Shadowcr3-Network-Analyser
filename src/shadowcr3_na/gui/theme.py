@@ -8,21 +8,19 @@ from shadowcr3_na import branding as b
 THEMES = ("system", "light", "dark")
 
 DARK = dict(
-    bg="#111110", sidebar="#151513", header="#191917", surface="#1B1B19", surface2="#272724",
-    raised="#272724", border="#3B3734", text="#EAE6E3", secondary="#B0AAA4", muted="#85817C",
-    accent="#B65D50", accent_hover="#C98276", selected_nav="#38201E", input="#191917",
-    input_focus="#B65D50", table_header="#22221F", table_alt="#191917",
-    sel="rgba(182,93,80,0.32)",
-    nav="#151513", nav2="#191917", nav3="#272724", band="#B0AAA4",
-    critical="#D65B57", warning="#D6A052", information="#7D9BA5", success="#78A886",
-)
-LIGHT = dict(bg="#F3F6FB", surface="#FFFFFF", surface2="#EDF1F8", text="#111827", muted="#5B6B85",
-             border="#D5DCE8", input="#FFFFFF", sel="rgba(25,195,177,0.22)",
-             sidebar=b.NAVY, header=b.NAVY, raised=b.NAVY_3, secondary="#5B6B85",
-             accent=b.ACCENT, accent_hover="#3FE0CF", selected_nav="rgba(25,195,177,0.28)",
-             input_focus=b.ACCENT, table_header=b.NAVY, table_alt="#EDF1F8",
-             nav=b.NAVY, nav2=b.NAVY_2, nav3=b.NAVY_3, band=b.BAND_TEXT,
-             critical="#D65B57", warning="#D6A052", information="#7D9BA5", success="#78A886")
+    bg=b.BG, sidebar=b.SIDEBAR, header=b.HEADER, surface=b.CARD, surface2=b.RAISED, elevated=b.ELEVATED,
+    input=b.INPUT, border=b.LINE, border_subtle=b.LINE_SUBTLE, border_strong=b.LINE_STRONG,
+    text=b.TEXT, text2=b.TEXT_2, muted=b.MUTED, disabled=b.DISABLED, inverse=b.INVERSE,
+    accent=b.ACCENT, accent_hover=b.ACCENT_HOVER, accent_pressed=b.ACCENT_PRESSED,
+    accent_muted=b.ACCENT_MUTED, accent_text=b.ACCENT_TEXT, nav_selected=b.NAV_SELECTED, focus=b.FOCUS,
+    hover=b.RAISED, sel=b.NAV_SELECTED, critical=b.CRITICAL, warning=b.WARNING, info=b.INFO,
+    success=b.SUCCESS)
+LIGHT = dict(
+    DARK, bg="#F2EFEC", surface="#FFFFFF", surface2="#E9E5E1", elevated="#DDD7D1", input="#FFFFFF",
+    border="#CFC8C1", border_subtle="#E2DDD8", border_strong="#B5ADA5", text="#1F1D1B", text2="#57534E",
+    muted="#6B665F", disabled="#A39C95", inverse="#FFFFFF", accent_hover="#9E4F43", accent_pressed="#8A4339",
+    accent_muted="#D9B3AC", accent_text="#8A4339", nav_selected="#F1DEDA", focus="#B65D50", hover="#EFEBE7",
+    sel="#F1DEDA", critical="#B3403C", warning="#9A6A1F", info="#4F7480", success="#3F7A55")
 
 
 _current: dict[str, str] = DARK
@@ -52,52 +50,56 @@ def mono_font(point_size: float = 0.0) -> QFont:
 
 
 def stylesheet(c: dict[str, str]) -> str:
-    dark = c is DARK
     return f"""
-QFrame#sidebar {{ background: {c['sidebar']}; }}
-QLabel#sidebarNote {{ color: {c['muted']}; font-size: 8pt; padding: 0 18px 14px 18px; }}
-QLabel#h1 {{ font-size: 21pt; font-weight: 700; color: #FFFFFF; }}
+QFrame#sidebar {{ background: {b.SIDEBAR}; border-right: 1px solid {b.DIVIDER}; }}
+QLabel#sidebarNote {{ color: {b.MUTED}; font-size: 8pt; padding: 0 18px 14px 18px; }}
+QLabel#h1 {{ font-size: 21pt; font-weight: 700; color: {c['text']}; }}
 QLabel#h2 {{ font-size: 13pt; font-weight: 700; color: {c['text']}; }}
-QLabel#sub {{ color: {c['secondary']}; }}
+QLabel#sub {{ color: {c['text2']}; }}
 QLabel#muted {{ color: {c['muted']}; }}
 QLabel#kv {{ color: {c['muted']}; font-size: 8pt; }}
-QLabel#badge {{ border-radius: 9px; padding: 2px 10px; font-weight: 700; font-size: 8pt;
-    background: {c['surface2']}; color: {c['text']}; }}
-QPushButton {{ background: {c['surface'] if dark else c['surface2']}; color: {c['text']}; border: 1px solid {c['border']};
-    border-radius: 9px; padding: 7px 14px; }}
-QPushButton:hover {{ border-color: {c['accent_hover']}; }}
-QPushButton:pressed {{ background: {c['border']}; }}
-QPushButton:disabled {{ color: {c['muted']}; background: {c['surface']}; }}
-QPushButton[primary="true"] {{ background: {c['surface'] if dark else c['accent']}; color: {c['text'] if dark else c['nav']}; border: {'1px solid ' + c['accent'] if dark else 'none'};
-    font-weight: 700; }}
-QPushButton[primary="true"]:hover {{ background: {c['surface2'] if dark else c['accent_hover']}; border-color: {c['accent_hover']}; color: {c['text']}; }}
-QPushButton[primary="true"]:disabled {{ background: {c['border']}; color: {c['muted']}; }}
-QLineEdit, QComboBox, QSpinBox, QPlainTextEdit {{ background: {c['input']}; color: {c['text']};
-    border: 1px solid {c['border']}; border-radius: 9px; padding: 6px 9px;
-    selection-background-color: {c['accent']}; selection-color: {c['nav']}; }}
-QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QPlainTextEdit:focus {{ border-color: {c['input_focus']}; }}
-QComboBox QAbstractItemView {{ background: {c['surface']}; color: {c['text']};
-    selection-background-color: {c['accent']}; selection-color: {c['nav']}; }}
-QTableView, QTableWidget, QListWidget {{ background: {c['surface']};
-    alternate-background-color: {c['table_alt']}; color: {c['text']}; gridline-color: transparent;
-    border: 1px solid {c['border']}; border-radius: 10px; selection-background-color: {c['sel']};
-    selection-color: {c['text']}; }}
-QHeaderView::section {{ background: {c['table_header']}; color: #FFFFFF; padding: 7px 9px; border: none;
-    font-weight: 700; }}
+QLabel#badge {{ border-radius: 8px; padding: 2px 10px; font-weight: 700; font-size: 8pt;
+    background: {c['surface2']}; color: {c['text2']}; border: 1px solid {c['border']}; }}
+QPushButton {{ background: {c['surface2']}; color: {c['text2']}; border: 1px solid {c['border']};
+    border-radius: 8px; padding: 7px 14px; }}
+QPushButton:hover {{ background: {c['elevated']}; color: {c['text']}; }}
+QPushButton:pressed {{ background: {c['nav_selected']}; }}
+QPushButton:disabled {{ color: {c['disabled']}; background: {c['surface']}; border-color: {c['border_subtle']}; }}
+QLineEdit, QComboBox, QSpinBox, QPlainTextEdit, QTextEdit {{ background: {c['input']}; color: {c['text']};
+    border: 1px solid {c['border']}; border-radius: 8px; padding: 6px 9px;
+    selection-background-color: {c['nav_selected']}; selection-color: {c['text']}; }}
+QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QPlainTextEdit:focus, QTextEdit:focus {{
+    border-color: {c['focus']}; }}
+QLineEdit:disabled, QComboBox:disabled {{ color: {c['disabled']}; }}
+QComboBox QAbstractItemView {{ background: {c['elevated']}; color: {c['text']}; border: 1px solid {c['border_strong']};
+    selection-background-color: {c['nav_selected']}; selection-color: {c['text']}; }}
+QTableView, QTableWidget, QListWidget {{ background: {c['surface']}; color: {c['text']};
+    gridline-color: transparent; border: 1px solid {c['border']}; border-radius: 8px;
+    selection-background-color: {c['sel']}; selection-color: {c['text']}; outline: 0; }}
+QTableView::item, QTableWidget::item, QListWidget::item {{ border-bottom: 1px solid {c['border_subtle']}; padding: 3px 4px; }}
+QTableView::item:hover, QTableWidget::item:hover, QListWidget::item:hover {{ background: {c['hover']}; }}
+QTableView::item:selected, QTableWidget::item:selected, QListWidget::item:selected {{
+    background: {c['sel']}; color: {c['text']}; }}
+QHeaderView::section {{ background: {c['surface2']}; color: {c['text2']}; padding: 7px 9px; border: none;
+    border-bottom: 1px solid {c['border']}; font-weight: 700; }}
 QCheckBox {{ spacing: 8px; }}
-QCheckBox::indicator {{ width: 16px; height: 16px; border-radius: 5px; border: 1px solid {c['border']};
+QCheckBox::indicator {{ width: 16px; height: 16px; border-radius: 4px; border: 1px solid {c['border_strong']};
     background: {c['input']}; }}
 QCheckBox::indicator:checked {{ background: {c['accent']}; border-color: {c['accent']}; }}
-QProgressBar {{ border: none; background: {c['surface2']}; border-radius: 3px; max-height: 5px; }}
-QProgressBar::chunk {{ background: {c['accent']}; border-radius: 3px; }}
+QProgressBar {{ border: none; background: {c['surface2']}; border-radius: 2px; max-height: 4px; }}
+QProgressBar::chunk {{ background: {c['accent']}; border-radius: 2px; }}
 QScrollBar:vertical {{ width: 10px; background: transparent; margin: 2px; }}
-QScrollBar::handle:vertical {{ background: {c['border']}; border-radius: 4px; min-height: 28px; }}
+QScrollBar::handle:vertical {{ background: {c['border_strong']}; border-radius: 4px; min-height: 28px; }}
 QScrollBar:horizontal {{ height: 10px; background: transparent; margin: 2px; }}
-QScrollBar::handle:horizontal {{ background: {c['border']}; border-radius: 4px; min-width: 28px; }}
+QScrollBar::handle:horizontal {{ background: {c['border_strong']}; border-radius: 4px; min-width: 28px; }}
 QScrollBar::add-line, QScrollBar::sub-line {{ width: 0; height: 0; }}
-QToolTip {{ background: {c['nav']}; color: #FFFFFF; border: 1px solid {c['accent']}; padding: 6px; }}
-QMenu {{ background: {c['surface']}; color: {c['text']}; border: 1px solid {c['border']}; }}
-QMenu::item:selected {{ background: {c['accent']}; color: {c['nav']}; }}
+QToolTip {{ background: {b.TOOLTIP}; color: {b.TEXT}; border: 1px solid {b.LINE_STRONG}; padding: 6px; }}
+QMenuBar {{ background: {b.HEADER}; color: {b.TEXT_2}; }}
+QMenuBar::item:selected {{ background: {b.RAISED}; color: {b.TEXT}; }}
+QMenu {{ background: {c['elevated']}; color: {c['text']}; border: 1px solid {c['border_strong']}; }}
+QMenu::item:selected {{ background: {c['nav_selected']}; color: {c['text']}; }}
+QStatusBar {{ background: {b.HEADER}; color: {b.MUTED}; }}
+QMessageBox, QDialog {{ background: {c['surface']}; color: {c['text']}; }}
 QSplitter::handle {{ background: transparent; }}
 """
 
@@ -122,8 +124,8 @@ def apply_theme(app: QApplication, name: str) -> None:
                       (QPalette.ColorRole.ButtonText, "text"), (QPalette.ColorRole.Mid, "border"),
                       (QPalette.ColorRole.ToolTipBase, "surface"), (QPalette.ColorRole.ToolTipText, "text")):
         pal.setColor(role, QColor(c[key]))
-    pal.setColor(QPalette.ColorRole.Highlight, QColor(c["accent"]))
-    pal.setColor(QPalette.ColorRole.HighlightedText, QColor(c["nav"]))
+    pal.setColor(QPalette.ColorRole.Highlight, QColor(c["nav_selected"]))
+    pal.setColor(QPalette.ColorRole.HighlightedText, QColor(c["text"]))
     app.setPalette(pal)
     app.setStyleSheet(stylesheet(c))
     font = app.font()

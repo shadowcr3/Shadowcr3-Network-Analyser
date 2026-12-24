@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from shadowcr3_na import branding as brand
 from shadowcr3_na.storage import inventory as inv
 from shadowcr3_na.storage import investigations as inves
 
@@ -44,7 +45,7 @@ class AssetsPage(QWidget):
         self._alerts_btn = BrandButton("Alerts")
         self._table = make_table(HEADERS)
         self._table.setItemDelegateForColumn(7, PillDelegate(
-            {"UNCERTAIN": "#D6A052", "consistent": "#78A886"}, self._table))
+            {"UNCERTAIN": brand.WARNING, "consistent": brand.SUCCESS}, self._table))
         attach_empty_state(self._table, "assets", "No devices yet",
                            "Open the Network Map and press Refresh, or run a scan.")
         self._details = QPlainTextEdit()

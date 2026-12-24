@@ -13,7 +13,7 @@ log = logging.getLogger(__name__)
 
 
 class ScanThread(QThread):
-    succeeded = Signal(object)  
+    succeeded = Signal(object) 
     failed = Signal(str, str)  
     cancelled = Signal()
 

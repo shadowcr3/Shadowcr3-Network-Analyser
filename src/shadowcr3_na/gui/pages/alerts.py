@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from shadowcr3_na import branding as brand
 from shadowcr3_na.core.importers.eve import parse_eve
 from shadowcr3_na.core.records import ImportResult
 from shadowcr3_na.core.scope import is_local_address
@@ -36,9 +37,9 @@ from ..tasks import TaskRunner
 from ..widgets import BrandButton, PillDelegate, attach_empty_state, sync_empty
 
 SEVERITY = {1: "High", 2: "Medium", 3: "Low"}
-SEVERITY_COLOR = {1: "#D65B57", 2: "#D6A052", 3: "#7D9BA5"}
-STATUS_COLORS = {"new": "#7D9BA5", "acknowledged": "#D6A052", "resolved": "#78A886",
-                 "false positive": "#85817C"}
+SEVERITY_COLOR = {1: brand.CRITICAL, 2: brand.WARNING, 3: brand.INFO}
+STATUS_COLORS = {"new": brand.ACCENT_HOVER, "acknowledged": brand.WARNING, "resolved": brand.SUCCESS,
+                 "false positive": brand.MUTED}
 HEADERS = ("Severity", "Time (UTC)", "Signature", "Source", "Destination", "Proto/Port", "Status",
            "Tool")
 INDICATOR_NOTE = ("An alert is an indicator from a detection engine. It is not confirmation of an "
@@ -166,7 +167,6 @@ class AlertsPage(QWidget):
             self._table.setRowHidden(row, bool(needle) and needle not in text)
 
     def filter_ip(self, ip: str) -> None:
-        """Show only the alerts that mention an address (used by the other tools)."""
         self._status_box.setCurrentIndex(0)
         self._search.setText(ip)
 

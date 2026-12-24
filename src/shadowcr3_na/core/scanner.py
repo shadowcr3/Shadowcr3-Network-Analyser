@@ -45,7 +45,7 @@ def scan(
 ) -> ScanResult:
     if not 1 <= timeout_s <= 3600:
         raise ValueError("timeout_s must be between 1 and 3600")
-    net = validate_target(target, policy)  
+    net = validate_target(target, policy)
     prof = PROFILES[profile]
     impact = assess_impact(net, prof, limits)
     if impact.high and not confirmed_high_impact:

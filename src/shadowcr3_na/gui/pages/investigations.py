@@ -163,7 +163,6 @@ class InvestigationsPage(QWidget):
             conn_row = inv.get_connection(self._conn, ref)
             return f"map:{conn_row.src}" if conn_row else None
         return "page:4"  
-
     def _open_item(self) -> None:
         row = self._items.currentRow()
         if row < 0:

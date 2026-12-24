@@ -24,7 +24,7 @@ def test_large_scan_is_high_impact():
 
 
 def test_service_detection_threshold_is_lower():
-    assert assess_impact(net("192.168.1.0/27"), PROFILES["services"]).high 
+    assert assess_impact(net("192.168.1.0/27"), PROFILES["services"]).high  
     assert not assess_impact(net("192.168.1.0/27"), PROFILES["quick-ports"]).high
 
 
@@ -64,7 +64,7 @@ def test_refused_attempts_do_not_extend_the_cooldown():
     now[0] = 4.0
     with pytest.raises(CooldownActive), guard.slot(5):
         pass
-    now[0] = 5.1  
+    now[0] = 5.1 
     with guard.slot(5):
         pass
 

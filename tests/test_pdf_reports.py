@@ -14,17 +14,6 @@ from shadowcr3_na.storage import investigations as inves
 from shadowcr3_na.storage.db import connect
 from shadowcr3_na.storage.repository import save_scan
 
-
-def test_pdf_brand_uses_graphite_oxide_palette():
-    from shadowcr3_na.reports import brand
-
-    assert brand.PAGE.hexval() == "0x111110"
-    assert brand.SECTION.hexval() == "0x1b1b19"
-    assert brand.RAISED.hexval() == "0x272724"
-    assert brand.BORDER.hexval() == "0x3b3734"
-    assert brand.PRIMARY.hexval() == "0xeae6e3"
-    assert brand.ACCENT.hexval() == "0xb65d50"
-
 NOW = datetime(2026, 10, 25, 10, 30, tzinfo=timezone.utc)
 SHA = "ab" * 32
 CMD = ("nmap", "-F", "-sV", "--max-rate", "250", "--", "192.168.1.0/24")
@@ -59,7 +48,7 @@ def test_scan_pdf_is_a_branded_real_pdf(tmp_path):
     assert meta.author == "Shadowcr3 Network Analyzer" and meta.creator.endswith(__version__)
     text = pdf_text(info.path)
     flat = text.replace(" ", "")
-    assert "SHADOWCR3" in flat and "NETWORKANALYZER" in flat 
+    assert "SHADOWCR3" in flat and "NETWORKANALYZER" in flat  
     assert f"Shadowcr3 Network Analyzer v{__version__}" in text
     assert "Confidential: contains network details" in text and "Page 1 of 1" in text
     assert "Network Assessment Report" in text and "192.168.1.0/24" in text
@@ -73,7 +62,7 @@ def test_scan_pdf_contents_are_complete_and_accurate(tmp_path):
                      "Open services", "Provenance", "--max-rate", SHA, "Nmap 7.99", "12.4 s",
                      "Administrator/root"):
         assert expected in text.replace("\n", " "), expected
-    assert "443/tcp" not in text  
+    assert "443/tcp" not in text 
     assert "authorised to assess" in text
 
 

@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from shadowcr3_na import branding as brand
 from shadowcr3_na.core.importers.zeek import parse_zeek_conn
 from shadowcr3_na.core.localnet import (
     LocalNetwork,
@@ -34,7 +35,7 @@ from shadowcr3_na.storage import investigations as inves
 
 from ..common import choose_investigation, confirm, plain_label, safe_audit
 from ..tasks import TaskRunner
-from ..widgets import BrandButton, HeroPanel, HudCard, LiveBadge, Segmented, SignalBars, StatTile, Toggle
+from ..widgets import BrandButton, Card, HeroPanel, LiveBadge, Segmented, SignalBars, StatTile, Toggle
 from .map_view import MapView
 
 HIGHLIGHTS = ((24, "24 h"), (1, "1 h"), (168, "7 d"), (0, "Off"))
@@ -45,9 +46,7 @@ class NetworkMapPage(QWidget):
     data_changed = Signal()
     navigate = Signal(str)
     message = Signal(str, str, str, str)
-    notification_changed = Signal()
     scan_requested = Signal(str, str)  
-
     def __init__(
         self,
         conn: sqlite3.Connection,
@@ -65,8 +64,6 @@ class NetworkMapPage(QWidget):
         self._wmap: WifiMap | None = None
         self._selected: str | None = None
         self._refreshed_at: datetime | None = None
-        self._unacknowledged_discoveries: set[str] = set()
-        self._acknowledged_discoveries: set[str] = set()
         self._snapshots = TaskRunner(self)
         self._imports = TaskRunner(self)
 
@@ -81,7 +78,11 @@ class NetworkMapPage(QWidget):
         self._refresh_btn = BrandButton("Refresh", primary=True)
         self._discover_btn = BrandButton("Discover devices", primary=True)
         self._export_btn = BrandButton("Export map (PDF)")
+        for hero_button in (self._refresh_btn, self._discover_btn, self._export_btn):
+            hero_button.setProperty("onDark", True) 
         hero = HeroPanel()
+        for band_label, tone in ((self._title, brand.TEXT), (self._subtitle, brand.TEXT_2)):
+            band_label.setStyleSheet(f"color: {tone}; background: transparent;")
         self._signal = SignalBars()
         self._live = LiveBadge()
         title_row = QHBoxLayout()
@@ -127,7 +128,7 @@ class NetworkMapPage(QWidget):
             bar.addWidget(w)
 
         self._view = MapView()
-        card = HudCard()
+        card = Card()
         card.setMinimumWidth(290)
         card.setMaximumWidth(340)
         self._name = QLabel("Select a device")
@@ -222,30 +223,6 @@ class NetworkMapPage(QWidget):
 
         return self._snapshots.start(snapshot, self._on_snapshot, self._on_snapshot_failed)
 
-    @property
-    def notification_count(self) -> int:
-        return len(self._unacknowledged_discoveries)
-
-    def acknowledge_notifications(self) -> None:
-        if not self._unacknowledged_discoveries:
-            return
-        self._acknowledged_discoveries.update(self._unacknowledged_discoveries)
-        self._unacknowledged_discoveries.clear()
-        self.notification_changed.emit()
-
-    def record_discovery_notifications(self, ips: list[str]) -> None:
-        changed = False
-        for ip in ips:
-            if ip in self._acknowledged_discoveries:
-                continue
-            if self.isVisible():
-                self._acknowledged_discoveries.add(ip)
-            elif ip not in self._unacknowledged_discoveries:
-                self._unacknowledged_discoveries.add(ip)
-                changed = True
-        if changed:
-            self.notification_changed.emit()
-
     def _on_snapshot(self, result: tuple[LocalNetwork, list[Neighbor]]) -> None:
         net, neighbors = result
         now = datetime.now(timezone.utc)
@@ -254,7 +231,6 @@ class NetworkMapPage(QWidget):
         except sqlite3.Error as exc:
             self._status.setText(f"Could not save the devices that were found: {exc}")
             new_ips = []
-        self.record_discovery_notifications(new_ips)
         self._live.set_state("live")
         self._network = net
         self._present = frozenset(n.ip for n in neighbors)
@@ -400,6 +376,7 @@ class NetworkMapPage(QWidget):
         self._add_btn.setEnabled(False)
 
     def focus_node(self, ip: str) -> bool:
+        """Select (and ping) a device by address; used by the other tools."""
         if self._wmap is None or not any(n.id == ip for n in self._wmap.nodes):
             self._search.setText("")
             self.refresh(force=True)
@@ -452,7 +429,7 @@ class NetworkMapPage(QWidget):
     def _saved(self, path: str, result: object) -> None:
         try:
             import_id = inv.save_connection_import(
-                self._conn, "zeek_conn", path, result) 
+                self._conn, "zeek_conn", path, result)  
         except sqlite3.Error as exc:
             self._status.setText(f"Import could not be saved: {exc}")
             return
@@ -460,7 +437,7 @@ class NetworkMapPage(QWidget):
                    sha256=result.sha256, records=len(result.records),  
                    rejected=result.rejected, truncated=result.truncated)  
         self.refresh(force=True)
-        self.message.emit("Conversations imported", f"{len(result.records)} observed link(s) added", 
+        self.message.emit("Conversations imported", f"{len(result.records)} observed link(s) added",  
                           "Show", "map:")
         self.data_changed.emit()
 

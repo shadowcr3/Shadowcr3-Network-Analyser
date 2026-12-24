@@ -14,7 +14,7 @@ class ParsedRun:
     hosts: tuple[Host, ...]
     nmap_version: str | None
     elapsed_s: float | None
-    finished_ok: bool | None  
+    finished_ok: bool | None 
 
 
 def parse_nmap_xml(xml: str) -> ParsedRun:

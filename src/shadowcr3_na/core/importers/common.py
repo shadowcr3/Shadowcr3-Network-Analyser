@@ -92,7 +92,7 @@ def parse_iso_ts(value: object) -> datetime | None:
 
 def epoch_ts(value: object) -> datetime | None:
     try:
-        return datetime.fromtimestamp(float(value), timezone.utc) 
+        return datetime.fromtimestamp(float(value), timezone.utc)  
     except (TypeError, ValueError, OverflowError, OSError):
         return None
 
@@ -117,7 +117,6 @@ def as_int(value: object) -> int | None:
 def aggregate_connections(
     records: list[ConnectionRecord], limit: int = MAX_AGGREGATED
 ) -> tuple[tuple[ConnectionRecord, ...], bool]:
-    """Merge flow/packet records into one conversation per (src, dst, protocol, port)."""
     groups: dict[tuple[str, str, str, int | None], ConnectionRecord] = {}
     truncated = False
     for r in records:

@@ -234,7 +234,7 @@ def update_alert(conn: sqlite3.Connection, alert_id: int, *, status: str | None 
                  note: str | None = None) -> bool:
     if status is not None and status not in ALERT_STATUSES:
         raise ValueError(f"status must be one of {ALERT_STATUSES}")
-    sets, args = [], []  
+    sets, args = [], [] 
     if status is not None:
         sets.append("status = ?")
         args.append(status)

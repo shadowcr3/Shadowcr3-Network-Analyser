@@ -14,7 +14,7 @@ log = logging.getLogger(__name__)
 
 class TaskThread(QThread):
     succeeded = Signal(object)
-    failed = Signal(str, str)  
+    failed = Signal(str, str) 
     cancelled = Signal()
 
     def __init__(self, fn: Callable[[threading.Event], Any], parent: QObject | None = None) -> None:
@@ -32,7 +32,7 @@ class TaskThread(QThread):
             self.cancelled.emit()
         except Shadowcr3Error as exc:
             self.failed.emit(exc.category, str(exc))
-        except Exception as exc:  
+        except Exception as exc: 
             log.exception("background task crashed")
             self.failed.emit("internal", f"Unexpected error: {exc}")
         else:

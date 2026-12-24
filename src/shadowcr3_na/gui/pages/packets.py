@@ -68,7 +68,7 @@ class PacketTableModel(QAbstractTableModel):
         if not index.isValid():
             return None
         p = self._packets[index.row()]
-        if role == Qt.ItemDataRole.UserRole: 
+        if role == Qt.ItemDataRole.UserRole:
             return p.number if index.column() == 0 else (p.length or 0) if index.column() == 5 else None
         if role != Qt.ItemDataRole.DisplayRole:
             return None
@@ -147,7 +147,7 @@ class PacketsPage(QWidget):
         self._update()
 
     def refresh(self) -> None:
-        pass  
+        pass 
 
     def _update(self, _busy: bool | None = None) -> None:
         busy = self._tasks.busy

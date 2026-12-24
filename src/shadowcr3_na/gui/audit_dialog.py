@@ -40,7 +40,7 @@ class AuditDialog(QDialog):
                 json.dumps(e.details, sort_keys=True),
             )
             for col, text in enumerate(cells):
-                self.table.setItem(row, col, QTableWidgetItem(text))  
+                self.table.setItem(row, col, QTableWidgetItem(text)) 
         self.table.resizeColumnsToContents()
         note = QLabel(
             "Append-only record of significant actions taken by this application on this "

@@ -50,9 +50,9 @@ class ImportResult:
     kind: str
     records: tuple[Any, ...]
     read: int  
-    rejected: int
+    rejected: int  
     ignored: int  
-    truncated: bool  
+    truncated: bool 
     sha256: str
     size: int
 

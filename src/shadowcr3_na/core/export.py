@@ -12,6 +12,7 @@ CSV_COLUMNS = (
     "target", "profile", "started_at", "scan_complete", "ip", "host_state", "mac", "vendor",
     "hostname", "port", "protocol", "port_state", "service", "product", "version",
 )
+
 _FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
 
 
@@ -56,7 +57,7 @@ def write_report(result: ScanResult, path: str | Path) -> ReportInfo:
         raise ValueError(f"Unsupported data format '{target.suffix}'. Use .csv.")
     tmp = target.with_name(target.name + ".tmp")
     try:
-        tmp.write_text(to_csv(result), encoding="utf-8-sig", newline="") 
+        tmp.write_text(to_csv(result), encoding="utf-8-sig", newline="")  
         tmp.replace(target)
     finally:
         if tmp.exists():
