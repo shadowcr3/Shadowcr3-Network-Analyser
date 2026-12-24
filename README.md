@@ -67,4 +67,3 @@ time-limited external tools. Run them: `python -m ruff check src tests && python
 - Windows reading of `route`/`arp`/`netsh` is unit-tested against sample output but has not been run on a real machine by the author of this build; the PyInstaller script is untested
 - PDFs use standard fonts, so non-ASCII text in reports becomes `?`
 - The audit log blocks accidental edits but is not tamper-proof against a privileged local user
-- No LICENSE file yet: choose one before publishing
