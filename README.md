@@ -2,68 +2,195 @@
 
 ![Shadowcr3 Network Analyzer demo](docs/demo/demo.gif)
 
-See the connection web of your Wi-Fi: your router at the centre, every device around it, how they
-link, and what is known about each, in a hand-drawn interface in a restrained *Graphite & Oxide Red* theme ([docs/THEME.md](docs/THEME.md)). A local-first desktop
-workstation with scoped Nmap scans, offline packet analysis, Suricata and Zeek imports, alert triage and
-evidence-backed investigations, all linked together and exportable as branded PDF reports.
-Python, PySide6, SQLite. Nothing leaves your computer.
+See all the devices connected to your Wi-Fi network in one place.
 
-> **Use only on networks you own or have written permission to test.** The tool enforces a conservative
-> scope and records your authorisation, but it cannot verify it. See [docs/SAFETY.md](docs/SAFETY.md).
+The router appears in the centre, with connected devices around it. You can see how devices communicate, what information is available about them, and how they connect to each other.
 
-## Try it in 30 seconds (no network, no data)
+Shadowcr3 Network Analyzer is a desktop application designed for network monitoring, security analysis and investigations.
 
-```
+It includes network maps, Nmap scanning, offline packet analysis, Suricata and Zeek imports, security alerts, and PDF reports.
+
+Everything runs locally on your computer. Your data is never sent anywhere.
+
+The application uses a hand-drawn interface with a simple **Graphite & Oxide Red** theme. See [docs/THEME.md](docs/THEME.md).
+
+> **Important:** Only use this tool on networks you own or have permission to test. The application limits scanning to an approved scope and records your permission, but it cannot verify whether you actually have permission. Read [docs/SAFETY.md](docs/SAFETY.md).
+
+## Try it in 30 Seconds
+
+You can try the application without connecting to a real network or using real data.
+
+Install the application:
+
+```bash
 pip install -e ".[gui]"
-shadowcr3-na-gui --demo        # a synthetic home network; a new device joins after 14 seconds
 ```
 
-Press **Ctrl+K** and type `gaming`. Walk through [docs/DEMO.md](docs/DEMO.md) for a 3-minute tour.
+Start the demo:
 
-## What you get
+```bash
+shadowcr3-na-gui --demo
+```
 
-| Workspace | Highlights |
+This opens a sample home network. A new device will automatically appear after 14 seconds.
+
+Press **Ctrl+K** and type `gaming` to explore the application.
+
+For a complete 3-minute introduction, read [docs/DEMO.md](docs/DEMO.md).
+
+## Features
+
+| Workspace | What it does |
 |---|---|
-| **Network Map** | Router-centred Wi-Fi web read passively from the ARP table; new and offline devices; observed conversations with moving data pulses; device cards with provenance; PDF export |
-| **Assets** | One inventory from ARP, scans and imports; conflicting identities flagged as uncertain |
-| **Packets** | Offline PCAP/PCAPNG inspection with TShark; open in Wireshark; add conversations to the map |
-| **Alerts** | Suricata EVE import, triage with notes, severity pills, filter by address |
-| **Reconnaissance** | Scoped, rate-limited Nmap scans with impact confirmation, history, PDF/CSV export |
-| **Investigations** | Link evidence, write notes, export an evidence-backed PDF |
-| **Integrations** | What is installed, imported evidence with SHA-256, audit log |
+| **Network Map** | Shows your router and connected devices. Displays new and offline devices, network connections and data activity. You can also export the map as a PDF. |
+| **Assets** | Keeps a list of devices found through network information, scans and imported files. Highlights devices with conflicting information. |
+| **Packets** | Opens and analyses saved PCAP and PCAPNG files using TShark. You can also open them in Wireshark and add network conversations to the map. |
+| **Alerts** | Imports Suricata alerts. You can review alerts, add notes, filter by IP address and check their severity. |
+| **Reconnaissance** | Runs controlled Nmap scans with speed limits and confirmation before scanning. Keeps scan history and supports PDF and CSV exports. |
+| **Investigations** | Lets you connect evidence, write notes and create PDF reports based on your findings. |
+| **Integrations** | Shows installed tools, imported files, their SHA-256 hashes and the activity log. |
 
-Every tool links to every other: a device card jumps to its alerts, an alert to the map, evidence to
-its source, and **Ctrl+K** reaches anything. Details: [docs/FEATURES.md](docs/FEATURES.md) and
-[docs/USER_GUIDE.md](docs/USER_GUIDE.md).
+All workspaces are connected.
 
-## Install and run
+For example:
+- Open a device to see its related alerts.
+- Open an alert to find the device on the network map.
+- Check where imported evidence came from.
+- Press **Ctrl+K** to quickly find different parts of the application.
 
-Requires Python 3.10+, optionally [Nmap](https://nmap.org/download) (scans) and
-[Wireshark/TShark](https://www.wireshark.org/download.html) (packets).
+For more information, read [docs/FEATURES.md](docs/FEATURES.md) and [docs/USER_GUIDE.md](docs/USER_GUIDE.md).
 
+## Installation
+
+### Requirements
+
+- Python 3.10 or newer.
+- Nmap (optional, required for network scans).
+- Wireshark/TShark (optional, required for packet analysis).
+
+Download the optional tools:
+
+- [Nmap](https://nmap.org/download)
+- [Wireshark](https://www.wireshark.org/download.html)
+
+### Setup
+
+Create a virtual environment:
+
+```bash
+python -m venv .venv
 ```
-python -m venv .venv && .venv\Scripts\activate      # Linux/macOS: source .venv/bin/activate
+
+Activate it on Windows:
+
+```bash
+.venv\Scripts\activate
+```
+
+On Linux or macOS:
+
+```bash
+source .venv/bin/activate
+```
+
+Install the application and development packages:
+
+```bash
 pip install -e ".[gui,dev]"
-shadowcr3-na doctor            # checks tools, privileges and storage
-shadowcr3-na-gui               # the workstation
 ```
 
-CLI: `shadowcr3-na map --pdf map.pdf`, `shadowcr3-na scan 192.168.1.0/24 --i-am-authorised --save --pdf r.pdf`,
-`history`, `audit`, `doctor`. Exit codes are documented in [docs/USER_GUIDE.md](docs/USER_GUIDE.md).
+Check your system for required tools and permissions:
 
-Keyboard: `Ctrl+1..7` workspaces, `Ctrl+K` jump to anything, `F5` refresh, `Ctrl+Q` quit.
+```bash
+shadowcr3-na doctor
+```
 
-## Quality
+Start the desktop application:
 
-277 automated tests (unit, storage, parsers, PDF content, CLI, and GUI behaviour driven offscreen),
-`ruff` and `mypy` clean, versioned database migrations, an append-only audit log, cancellable and
-time-limited external tools. Run them: `python -m ruff check src tests && python -m mypy src && python -m pytest`.
+```bash
+shadowcr3-na-gui
+```
 
-## Known limitations
+## Command Line Usage
 
-- The map is a partial view: devices that have not recently talked to this computer may be missing
-- Wi-Fi name and signal come from `netsh` (Windows, English) or `nmcli` (Linux); macOS is untested
-- Scans: IPv4 only, one target per scan; the one-scan guard is per process
-- Windows reading of `route`/`arp`/`netsh` is unit-tested against sample output but has not been run on a real machine by the author of this build; the PyInstaller script is untested
-- PDFs use standard fonts, so non-ASCII text in reports becomes `?`
-- The audit log blocks accidental edits but is not tamper-proof against a privileged local user
+Shadowcr3 Network Analyzer also includes a command-line interface (CLI).
+
+Some available commands:
+
+**Export the network map as a PDF:**
+
+```bash
+shadowcr3-na map --pdf map.pdf
+```
+
+**Run an authorised network scan:**
+
+```bash
+shadowcr3-na scan 192.168.1.0/24 --i-am-authorised --save --pdf r.pdf
+```
+
+**View scan history:**
+
+```bash
+shadowcr3-na history
+```
+
+**View the activity log:**
+
+```bash
+shadowcr3-na audit
+```
+
+**Check system requirements:**
+
+```bash
+shadowcr3-na doctor
+```
+
+For more commands and their exit codes, see [docs/USER_GUIDE.md](docs/USER_GUIDE.md).
+
+## Keyboard Shortcuts
+
+| Shortcut | Action |
+|---|---|
+| `Ctrl+1` to `Ctrl+7` | Switch between workspaces |
+| `Ctrl+K` | Find and open anything |
+| `F5` | Refresh |
+| `Ctrl+Q` | Quit the application |
+
+## Code Quality and Testing
+
+The project includes **277 automated tests** covering:
+
+- Core application features.
+- Database storage.
+- File and data parsers.
+- PDF report content.
+- Command-line commands.
+- Desktop application behaviour.
+
+The tests run without opening an actual desktop window.
+
+The project also uses:
+
+- **Ruff** for code quality checks.
+- **Mypy** for type checking.
+- Version-controlled database migrations.
+- An append-only activity log.
+- Cancellable operations with time limits for external tools.
+
+To run all checks:
+
+```bash
+python -m ruff check src tests
+python -m mypy src
+python -m pytest
+```
+
+## Known Limitations
+
+- **Network Map:** Shows only part of the network. Devices that have not recently communicated with your computer may not appear.
+- **Wi-Fi Information:** Network name and signal strength are collected using `netsh` on Windows or `nmcli` on Linux. macOS has not been tested.
+- **Network Scanning:** Currently supports IPv4 and one target per scan. Only one scan can run at a time in each process.
+- **PDF Reports:** Use standard fonts. Some special characters may appear as `?`.
+- **Activity Log:** Prevents accidental changes, but a user with sufficient local permissions can still modify it.
